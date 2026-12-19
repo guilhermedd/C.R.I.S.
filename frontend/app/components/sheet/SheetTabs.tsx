@@ -25,6 +25,7 @@ type Props = {
   character: CharacterWithRelations;
   update: UpdateSheet;
   onRoll: (roll: Roll) => void;
+  readOnly: boolean; // ficha aberta pelo mestre
 };
 
 type AbilitiesProps = {
@@ -65,8 +66,8 @@ export default function SheetTabs({
       <div role="tabpanel" id="sheet-panel" aria-labelledby={`tab-${tab}`}>
         {tab === "combat" && <CombatTab {...props} />}
         {tab === "abilities" && <AbilitiesTab {...props} />}
-        {tab === "rituals" && <RitualsTab characterId={props.character.id} />}
-        {tab === "inventory" && <InventoryTab characterId={props.character.id} />}
+        {tab === "rituals" && <RitualsTab characterId={props.character.id} readOnly={props.readOnly} />}
+        {tab === "inventory" && <InventoryTab characterId={props.character.id} readOnly={props.readOnly} />}
         {tab === "description" && <DescriptionTab {...props} />}
       </div>
     </section>
@@ -99,7 +100,7 @@ const ATTACK_FIELDS: Field[] = [
   { key: "notes", label: "Anotações", type: "textarea" },
 ];
 
-function CombatTab({ character, onRoll }: Props) {
+function CombatTab({ character, onRoll, readOnly }: Props) {
   const [expression, setExpression] = useState("");
   const [invalid, setInvalid] = useState(false);
 
@@ -146,6 +147,7 @@ function CombatTab({ character, onRoll }: Props) {
 
       <ChildList
         table="character_attacks"
+        readOnly={readOnly}
         characterId={character.id}
         fields={ATTACK_FIELDS}
         addLabel="Novo Ataque"
@@ -209,6 +211,7 @@ const ABILITY_FIELDS: Field[] = [
 
 function AbilitiesTab({
   character,
+  readOnly,
   classProgress,
   abilitiesVersion,
   onAbilitiesChanged,
@@ -222,6 +225,7 @@ function AbilitiesTab({
       <ChildList
         key={abilitiesVersion}
         table="character_abilities"
+        readOnly={readOnly}
         onChanged={onAbilitiesChanged}
         characterId={character.id}
         fields={ABILITY_FIELDS}
@@ -297,10 +301,11 @@ const RITUAL_FIELDS: Field[] = [
   { key: "verdadeiro", label: "Verdadeiro", type: "textarea" },
 ];
 
-function RitualsTab({ characterId }: { characterId: string }) {
+function RitualsTab({ characterId, readOnly }: { characterId: string; readOnly: boolean }) {
   return (
     <ChildList
       table="character_rituals"
+      readOnly={readOnly}
       characterId={characterId}
       fields={RITUAL_FIELDS}
       addLabel="Novo Ritual"
@@ -342,10 +347,11 @@ const ITEM_FIELDS: Field[] = [
   { key: "description", label: "Descrição", type: "textarea" },
 ];
 
-function InventoryTab({ characterId }: { characterId: string }) {
+function InventoryTab({ characterId, readOnly }: { characterId: string; readOnly: boolean }) {
   return (
     <ChildList
       table="character_items"
+      readOnly={readOnly}
       characterId={characterId}
       fields={ITEM_FIELDS}
       addLabel="Novo Item"
@@ -383,7 +389,7 @@ const DESCRIPTION_FIELDS = [
   { key: "notes", label: "Anotações", placeholder: "Pistas, contatos, lembretes..." },
 ] as const;
 
-function DescriptionTab({ character, update }: Props) {
+function DescriptionTab({ character, update, readOnly }: Props) {
   return (
     <div className="space-y-4">
       {DESCRIPTION_FIELDS.map(({ key, label, placeholder }) => (
@@ -393,7 +399,8 @@ function DescriptionTab({ character, update }: Props) {
             rows={5}
             value={character[key] ?? ""}
             onChange={(e) => update({ [key]: e.target.value })}
-            placeholder={placeholder}
+            placeholder={readOnly ? "Vazio" : placeholder}
+            readOnly={readOnly}
             className="w-full rounded-sm border border-white/20 bg-[#1f1f1f] px-2 py-1.5 placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-purple-500"
           />
         </label>

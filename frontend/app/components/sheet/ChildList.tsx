@@ -23,6 +23,7 @@ type Props<T extends ChildTable> = {
   emptyText: string;
   validate?: (values: ChildValues) => string | null;
   onChanged?: () => void; // depois de adicionar, editar ou excluir
+  readOnly?: boolean;
   children: (row: ChildRow<T>) => ReactNode;
 };
 
@@ -38,6 +39,7 @@ export default function ChildList<T extends ChildTable>({
   emptyText,
   validate,
   onChanged,
+  readOnly = false,
   children,
 }: Props<T>) {
   const [rows, setRows] = useState<ChildRow<T>[]>([]);
@@ -155,6 +157,7 @@ export default function ChildList<T extends ChildTable>({
           <div className="flex justify-end">
             <button
               type="button"
+              hidden={readOnly}
               onClick={() => setEditing("new")}
               className="cursor-pointer border border-purple-500 px-3 py-2 text-sm font-bold text-white/80 hover:bg-purple-500/20"
             >
@@ -163,13 +166,13 @@ export default function ChildList<T extends ChildTable>({
           </div>
 
           {rows.length === 0 ? (
-            !error && <p className="py-16 text-center text-lg font-bold">{emptyText}</p>
+            !error && <p className="py-16 text-center text-lg font-bold">{readOnly ? "Nada registrado" : emptyText}</p>
           ) : (
             <ul className="space-y-3">
               {rows.map((row) => (
                 <li key={row.id} className="flex gap-3 rounded-md bg-[#1f1f1f] p-4">
                   <div className="min-w-0 flex-1">{children(row)}</div>
-                  <div className="flex shrink-0 gap-2 self-start text-white/60">
+                  <div className={`shrink-0 gap-2 self-start text-white/60 ${readOnly ? "hidden" : "flex"}`}>
                     <button type="button" onClick={() => setEditing(row)} aria-label={`Editar ${row.name}`} className="cursor-pointer hover:text-white">
                       <Pencil size={16} />
                     </button>

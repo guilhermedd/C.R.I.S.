@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router";
+import RollFeed from "~/components/campaign/RollFeed";
 import CharacterAvatar from "~/components/CharacterAvatar";
-import { rerollDie, rerollLowest } from "~/lib/dice";
-import type { Roll } from "~/lib/dice";
-import { playDiceSound } from "~/lib/diceSound";
 import { automaticAbilities, pendingChoices, pendingCount } from "~/lib/progression";
 import { recalculated } from "~/lib/rules";
+import { useCampaignRolls } from "~/lib/useCampaignRolls";
+import { useDice } from "~/lib/useDice";
 import { useCharacterSheet } from "~/lib/useCharacterSheet";
 import type { SaveStatus } from "~/lib/useCharacterSheet";
-import { getChildren, getClassWithDetails, insertChild } from "~/services/resources";
+import { getCharacterCampaign, subscribeToCharacters } from "~/services/campaigns";
+import { getCharacter, getChildren, getClassWithDetails, insertChild } from "~/services/resources";
+import type { Campaign } from "~/types/campaign";
 import type { Ability, CharacterWithRelations, ClassWithDetails } from "~/types/character";
 import Attributes from "./Attributes";
 import CharacterStatus from "./CharacterStatus";
@@ -18,26 +21,27 @@ import SheetTabs from "./SheetTabs";
 import type { Tab } from "./SheetTabs";
 import Skills from "./Skills";
 
-export default function CharacterSheet({ initial }: { initial: CharacterWithRelations }) {
-  const { character, update, status, retry } = useCharacterSheet(initial);
-  const [roll, setRoll] = useState<Roll | null>(null);
+// "readOnly" é a ficha de um jogador aberta pelo mestre
+export default function CharacterSheet({
+  initial,
+  readOnly = false,
+}: {
+  initial: CharacterWithRelations;
+  readOnly?: boolean;
+}) {
+  const { character, update, receive, status, retry } = useCharacterSheet(initial);
   const [tab, setTab] = useState<Tab>("combat");
   const [gained, setGained] = useState<string[]>([]);
   const { details, abilities, version, error, reload } = useClassData(character);
 
+  const campaign = useCharacterCampaign(character.id);
+  const { rolls, live, error: rollsError, ...share } = useCampaignRolls(campaign?.id ?? null);
+  const dice = useDice(share);
+  useLiveVitals(character.id, campaign !== null, receive);
+
   const className = character.class?.name ?? "Mundano";
   const pending = details && abilities && pendingChoices(details, character, abilities);
-  const pendingTotal = pending ? pendingCount(pending) : 0;
-
-  function handleRoll(next: Roll) {
-    setRoll(next);
-    playDiceSound();
-  }
-
-  function handleReroll(next: Roll) {
-    setRoll(next);
-    playDiceSound();
-  }
+  const pendingTotal = pending && !readOnly ? pendingCount(pending) : 0;
 
   function handleNex(nex: number) {
     if (details) {
@@ -62,6 +66,8 @@ export default function CharacterSheet({ initial }: { initial: CharacterWithRela
 
   return (
     <div className="grid gap-8 text-white md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_21rem_minmax(0,1.25fr)] lg:grid-rows-[auto_1fr]">
+      {/* "disabled" trava todos os campos e botões de dentro */}
+      <fieldset disabled={readOnly} className="contents">
       <header className="flex items-center gap-5 md:col-span-2">
         <CharacterAvatar name={character.name} url={character.avatar_url} />
         <div className="grid min-w-0 flex-1 gap-x-6 gap-y-1 sm:grid-cols-2">
@@ -85,10 +91,15 @@ export default function CharacterSheet({ initial }: { initial: CharacterWithRela
         />
       </div>
 
-      <Skills character={character} update={update} onRoll={handleRoll} />
+      <Skills character={character} update={update} onRoll={dice.handleRoll} />
+      </fieldset>
 
       <div className="min-w-0 space-y-3 md:col-span-2 lg:col-span-1 lg:col-start-3 lg:row-span-2 lg:row-start-1">
-        <SaveIndicator status={status} onRetry={() => void retry()} />
+        {readOnly ? (
+          <p className="text-right text-sm text-white/50">Ficha de outro jogador: somente leitura</p>
+        ) : (
+          <SaveIndicator status={status} onRetry={() => void retry()} />
+        )}
 
         {(gained.length > 0 || (pendingTotal > 0 && tab !== "abilities")) && (
           <div role="status" className="space-y-2 rounded-md border border-purple-500 bg-purple-500/10 p-3 text-sm">
@@ -117,7 +128,8 @@ export default function CharacterSheet({ initial }: { initial: CharacterWithRela
         <SheetTabs
           character={character}
           update={update}
-          onRoll={handleRoll}
+          readOnly={readOnly}
+          onRoll={dice.handleRoll}
           tab={tab}
           onTab={setTab}
           abilitiesVersion={version}
@@ -135,22 +147,75 @@ export default function CharacterSheet({ initial }: { initial: CharacterWithRela
                   abilities={abilities}
                   pending={pending}
                   update={update}
+                  readOnly={readOnly}
                   addAbility={addAbility}
                 />
               )
             )
           }
         />
+
+        {campaign && (
+          <section className="space-y-3 pt-6">
+            <h2 className="flex items-baseline justify-between gap-3 border-b border-zinc-800 pb-2 font-bold">
+              Lançamentos da campanha
+              <Link
+                to={`/campaigns/${campaign.id}`}
+                className="truncate text-sm font-normal text-purple-400 hover:text-purple-300"
+              >
+                {campaign.name}
+              </Link>
+            </h2>
+            <RollFeed rolls={rolls} live={live} error={rollsError} />
+          </section>
+        )}
       </div>
 
-      <RollResult
-        roll={roll}
-        onClose={() => setRoll(null)}
-        onReroll={(group, die) => roll && handleReroll(rerollDie(roll, group, die))}
-        onRerollLowest={() => roll && handleReroll(rerollLowest(roll))}
-      />
+      <RollResult {...dice.result} />
     </div>
   );
+}
+
+// Campanha que recebe os lançamentos desta ficha
+function useCharacterCampaign(characterId: string) {
+  const [campaign, setCampaign] = useState<Pick<Campaign, "id" | "name"> | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    getCharacterCampaign(characterId)
+      .then((found) => !cancelled && setCampaign(found))
+      .catch((err) => console.error("Erro ao buscar a campanha do agente:", err)); // a ficha funciona sem ela
+    return () => {
+      cancelled = true;
+    };
+  }, [characterId]);
+
+  return campaign;
+}
+
+// Em campanha, o mestre pode mudar vida e determinação com a ficha aberta
+function useLiveVitals(
+  characterId: string,
+  inCampaign: boolean,
+  receive: (row: Partial<CharacterWithRelations>) => void,
+) {
+  useEffect(() => {
+    if (!inCampaign) return;
+
+    async function catchUp() {
+      try {
+        const current = await getCharacter(characterId);
+        if (current) receive(current);
+      } catch (err) {
+        console.error("Erro ao atualizar vida e determinação:", err);
+      }
+    }
+
+    return subscribeToCharacters([characterId], {
+      onConnected: () => void catchUp(),
+      onChange: receive,
+    });
+  }, [characterId, inCampaign, receive]);
 }
 
 // Detalhes da classe e habilidades já registradas, usados para saber o que o NEX libera.

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { signIn, signUp } from "../services/auth";
 import { CircleAlert } from "lucide-react";
 
@@ -10,6 +10,11 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
 
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  // Volta para o convite depois de entrar; só aceita endereços deste site
+  const next = searchParams.get("next") ?? "";
+  const destination = /^\/campaigns\/join\/[a-z0-9]+$/.test(next) ? next : "/characters";
 
   async function handleAuth(register: boolean) {
     setLoading(true);
@@ -21,7 +26,7 @@ export default function Login() {
         : await signIn(username, password);
 
       if (data.session) {
-        navigate("/characters");
+        navigate(destination);
       } else {
         setError("Não foi possível iniciar a sessão.");
       }

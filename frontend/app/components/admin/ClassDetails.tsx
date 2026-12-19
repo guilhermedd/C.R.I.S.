@@ -27,7 +27,7 @@ export const emptyDetails: ClassDetails = {
 const MAX_NEX = 99; // limite do banco
 
 let lastKey = 0;
-const nextKey = () => ++lastKey;
+export const nextKey = () => ++lastKey;
 
 /* ---------- Validação ---------- */
 
@@ -91,7 +91,7 @@ export function parseDetails(
 
 type EditorProps<T> = { rows: T[]; onChange: (rows: T[]) => void };
 
-function ListEditor<T extends Row>({
+export function ListEditor<T extends Row>({
   title,
   itemLabel,
   addLabel,

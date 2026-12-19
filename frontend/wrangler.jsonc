@@ -1,0 +1,10 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "c-r-i-s", // igual ao "Project name" no Cloudflare
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./build/client",
+    // Rotas como /characters/123 abrem o index.html e o React Router cuida do resto
+    "not_found_handling": "single-page-application"
+  }
+}

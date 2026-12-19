@@ -55,7 +55,7 @@ export default function CharacterDetail() {
       ) : loading || !character ? (
         <p className="text-zinc-500">Carregando agente...</p>
       ) : (
-        <CharacterSheet key={character.id} initial={character} />
+        <CharacterSheet key={character.id} initial={character} readOnly={character.user_id !== userId} />
       )}
     </main>
   );

@@ -56,6 +56,17 @@ export function rollTest(label: string, attribute: number, bonus: number): Roll 
   };
 }
 
+// Lê um teste pronto, como "6d20+25"
+export function parseTest(text: string): { dice: number; bonus: number } | null {
+  const match = /^([1-9]\d?)d20([+-]\d{1,4})?$/.exec(text);
+  return match && { dice: Number(match[1]), bonus: Number(match[2] ?? 0) };
+}
+
+export function rollDiceTest(label: string, text: string): Roll | null {
+  const test = parseTest(text);
+  return test && rollTest(label, test.dice, test.bonus);
+}
+
 const MAX_DICE = 100;
 const MAX_SIDES = 1000;
 
@@ -107,4 +118,29 @@ export function rerollLowest(roll: Roll): Roll {
   if (all.length === 0) return roll;
   const lowest = all.reduce((min, item) => (item.die < min.die ? item : min));
   return rerollDie(roll, lowest.g, lowest.d);
+}
+
+// Confere um lançamento que veio de outra pessoa antes de mostrá-lo na tela
+export function isRoll(value: unknown): value is Roll {
+  const roll = value as Partial<Roll> | null | undefined;
+  const isNumber = (item: unknown) => typeof item === "number";
+
+  return (
+    typeof roll === "object" &&
+    roll !== null &&
+    typeof roll.label === "string" &&
+    isNumber(roll.bonus) &&
+    (roll.note === undefined || typeof roll.note === "string") &&
+    Array.isArray(roll.rerolls) &&
+    roll.rerolls.every((reroll) => isNumber(reroll?.from) && isNumber(reroll?.to)) &&
+    Array.isArray(roll.groups) &&
+    roll.groups.every(
+      (group) =>
+        isNumber(group?.sides) &&
+        isNumber(group.sign) &&
+        Array.isArray(group.dice) &&
+        group.dice.length > 0 &&
+        group.dice.every(isNumber),
+    )
+  );
 }

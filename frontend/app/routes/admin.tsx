@@ -1,15 +1,17 @@
 import { useState } from "react";
-import { Navigate } from "react-router";
+import { Navigate, useSearchParams } from "react-router";
 import ClassForm from "~/components/admin/ClassForm";
 import OriginForm from "~/components/admin/OriginForm";
+import ThreatForm from "~/components/admin/ThreatForm";
 import { useIsAdmin } from "~/services/auth";
 
-const TABS = { class: "Nova classe", origin: "Nova origem" } as const;
+const TABS = { class: "Nova classe", origin: "Nova origem", threat: "Nova ameaça" } as const;
 type Tab = keyof typeof TABS;
 
 export default function Admin() {
   const { isAdmin, loading } = useIsAdmin();
-  const [tab, setTab] = useState<Tab>("class");
+  const [searchParams] = useSearchParams();
+  const [tab, setTab] = useState<Tab>(searchParams.get("tab") === "threat" ? "threat" : "class");
 
   if (loading) return <p className="p-8 text-center text-zinc-500">Carregando...</p>;
   if (!isAdmin) return <Navigate to="/" replace />;
@@ -35,7 +37,9 @@ export default function Admin() {
           ))}
         </div>
 
-        {tab === "class" ? <ClassForm /> : <OriginForm />}
+        {tab === "class" && <ClassForm />}
+        {tab === "origin" && <OriginForm />}
+        {tab === "threat" && <ThreatForm />}
       </div>
     </main>
   );

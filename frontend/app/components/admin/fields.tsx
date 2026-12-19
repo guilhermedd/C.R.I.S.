@@ -79,12 +79,19 @@ export function NumberField({
 export function SelectField({
   label,
   name,
+  value,
+  onChange,
   children,
 }: FieldProps & { children: ReactNode }) {
   return (
     <label className="block space-y-1">
       <span className="text-sm font-bold">{label}</span>
-      <select name={name} className={inputStyle}>
+      <select
+        name={name}
+        value={value}
+        onChange={(e) => onChange?.(e.target.value)}
+        className={inputStyle}
+      >
         {children}
       </select>
     </label>

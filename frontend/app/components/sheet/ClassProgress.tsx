@@ -20,6 +20,7 @@ type Props = {
   abilities: Ability[];
   pending: Pending;
   update: UpdateSheet;
+  readOnly: boolean;
   addAbility: (ability: Pick<Ability, "name" | "category" | "description">) => Promise<void>;
 };
 
@@ -30,6 +31,7 @@ export default function ClassProgress({
   abilities,
   pending,
   update,
+  readOnly,
   addAbility,
 }: Props) {
   const [saving, setSaving] = useState(false);
@@ -85,7 +87,7 @@ export default function ClassProgress({
     <div className="space-y-4">
       {error && <p role="alert" className="text-red-400">{error}</p>}
 
-      {pendingCount(pending) > 0 && (
+      {!readOnly && pendingCount(pending) > 0 && (
         <fieldset disabled={saving} className="min-w-0 space-y-5 rounded-md border border-purple-500 p-4">
           <legend className="px-2 font-bold text-purple-400">Escolhas pendentes</legend>
 
@@ -154,7 +156,7 @@ export default function ClassProgress({
             {details.name}
             {path && ` · ${path.name}`}
           </h3>
-          {path && (
+          {path && !readOnly && (
             <button
               type="button"
               onClick={() => update({ path_id: null }, { path: null })}
