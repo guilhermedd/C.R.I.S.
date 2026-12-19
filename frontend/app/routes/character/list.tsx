@@ -10,14 +10,14 @@ import {
 } from "lucide-react";
 
 import { CharacterOverview } from "~/components/CharacterOverview";
-import type { Character } from "~/types/character";
+import type { CharacterListItem } from "~/types/character";
 
 const MAX_CHARACTERS = 15;
 
 export default function Characters() {
     const { user, loading } = useAuth();
 
-    const [characters, setCharacters] = useState<Character[]>([]);
+    const [characters, setCharacters] = useState<CharacterListItem[]>([]);
     const [error, setError] = useState("");
     const [fetching, setFetching] = useState(true);
 

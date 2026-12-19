@@ -1,8 +1,9 @@
 import { NavLink, useNavigate } from "react-router";
-import { signOut, useAuth } from "~/services/auth";
+import { signOut, useAuth, useIsAdmin } from "~/services/auth";
 
 export default function Navbar() {
   const { isLoggedIn, loading } = useAuth();
+  const { isAdmin } = useIsAdmin();
   const navigate = useNavigate();
 
   const navStyle = ({ isActive }: { isActive: boolean }) =>
@@ -55,6 +56,12 @@ export default function Navbar() {
               <NavLink to="/threats" className={navStyle}>
                 Ameaças
               </NavLink>
+
+              {isAdmin && (
+                <NavLink to="/admin" className={navStyle}>
+                  Admin
+                </NavLink>
+              )}
             </div>
 
             <button

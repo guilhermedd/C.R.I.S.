@@ -1,10 +1,10 @@
-import type { Character } from "~/types/character";
+import type { CharacterListItem } from "~/types/character";
 import { NavLink } from "react-router";
 import { Settings, UserRound, Trash2 } from "lucide-react";
 
 type Props = {
-    character: Character;
-    onSettings?: (character: Character) => void;
+    character: CharacterListItem;
+    onSettings?: (character: CharacterListItem) => void;
     onDelete: (id: string) => Promise<void>;
 };
 
@@ -78,10 +78,9 @@ export function CharacterOverview({
                 </div>
 
                 <p className="text-sm text-zinc-300">
-                    {character.character_class || "Sem classe"}
+                    {character.class?.name ?? "Mundano"}
 
-                    {character.subclass &&
-                        ` (${character.subclass})`}
+                    {character.path && ` (${character.path.name})`}
                 </p>
 
                 <p className="text-xs text-zinc-500 mt-2">

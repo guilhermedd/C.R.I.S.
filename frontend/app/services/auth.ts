@@ -108,3 +108,33 @@ export function useAuth() {
     loading,
   };
 }
+
+// Só controla o que aparece na tela; quem garante a permissão é o RLS do banco
+export function useIsAdmin() {
+  const { user, loading: authLoading } = useAuth();
+  const userId = user?.id ?? null;
+  const [result, setResult] = useState<{ userId: string; isAdmin: boolean } | null>(null);
+
+  useEffect(() => {
+    if (!userId) return;
+    let cancelled = false;
+
+    async function check(id: string) {
+      const { data, error } = await supabase.rpc("is_admin");
+      if (error) console.error("Erro ao verificar administrador:", error);
+      if (!cancelled) setResult({ userId: id, isAdmin: !error && data === true });
+    }
+
+    void check(userId);
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
+
+  const checked = result !== null && result.userId === userId;
+
+  return {
+    isAdmin: checked && result.isAdmin,
+    loading: authLoading || (userId !== null && !checked),
+  };
+}
