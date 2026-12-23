@@ -23,6 +23,7 @@ export default function Threats() {
 
   const [threats, setThreats] = useState<Threat[]>([]);
   const [search, setSearch] = useState("");
+  const [kind, setKind] = useState(""); // vazio = todas
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -68,7 +69,10 @@ export default function Threats() {
   if (!authLoading && !user) return <Navigate to="/login" replace />;
 
   const term = search.trim().toLowerCase();
-  const shown = threats.filter((threat) => threat.name.toLowerCase().includes(term));
+  const kinds = [...new Set(threats.map((threat) => threat.kind).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const shown = threats
+    .filter((threat) => threat.name.toLowerCase().includes(term) && (!kind || threat.kind === kind))
+    .sort((a, b) => a.vd - b.vd || a.name.localeCompare(b.name));
 
   return (
     <main className="mx-auto max-w-7xl space-y-8 px-6 py-10">
@@ -95,11 +99,21 @@ export default function Threats() {
         </div>
       </header>
 
+      {kinds.length > 1 && (
+        <div role="group" aria-label="Filtrar por tipo" className="flex flex-wrap gap-2">
+          {["", ...kinds].map((option) => (
+            <button key={option} type="button" aria-pressed={kind === option} onClick={() => setKind(option)} className="chip">
+              {option || "Todas"}
+            </button>
+          ))}
+        </div>
+      )}
+
       {error && <p role="alert" className="text-red-400">{error}</p>}
       {authLoading || loading ? (
         <p className="text-zinc-500">Carregando ameaças...</p>
       ) : shown.length === 0 ? (
-        !error && <p className="text-zinc-500">{term ? "Nenhuma ameaça com esse nome." : "Nenhuma ameaça cadastrada."}</p>
+        !error && <p className="text-zinc-500">{term || kind ? "Nenhuma ameaça encontrada." : "Nenhuma ameaça cadastrada."}</p>
       ) : (
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
           {shown.map((threat) => (

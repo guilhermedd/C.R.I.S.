@@ -121,9 +121,9 @@ export function rollTest(label: string, attribute: number, bonus: number): Roll 
   };
 }
 
-// Lê um teste pronto, como "6d20+25"
+// Lê um teste pronto, como "6d20+25". "0d20" rola dois dados e vale o menor.
 export function parseTest(text: string): { dice: number; bonus: number } | null {
-  const match = /^([1-9]\d?)d20([+-]\d{1,4})?$/.exec(text);
+  const match = /^(\d{1,2})d20([+-]\d{1,4})?$/.exec(text);
   return match && { dice: Number(match[1]), bonus: Number(match[2] ?? 0) };
 }
 
