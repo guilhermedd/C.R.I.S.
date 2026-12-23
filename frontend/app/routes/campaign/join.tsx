@@ -8,6 +8,10 @@ import { getCharacters } from "~/services/resources";
 import type { CampaignInvite } from "~/types/campaign";
 import type { CharacterListItem } from "~/types/character";
 
+export function meta() {
+  return [{ title: "Convite · C.R.I.S." }];
+}
+
 export default function JoinCampaign() {
   const { code = "" } = useParams();
   const { user, loading: authLoading } = useAuth();
@@ -81,7 +85,7 @@ export default function JoinCampaign() {
           <CampaignImage path={invite.image_path} className="h-52 w-full rounded-lg" />
           <header>
             <p className="text-sm text-zinc-400">{invite.master_name} convidou você para</p>
-            <h1 className="break-words text-3xl font-bold tracking-tight">{invite.name}</h1>
+            <h1 className="break-words text-5xl font-bold leading-none">{invite.name}</h1>
           </header>
           {invite.description && (
             <p className="whitespace-pre-line break-words text-zinc-300">{invite.description}</p>

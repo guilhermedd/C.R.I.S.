@@ -67,7 +67,7 @@ export default function InviteLink({ campaignId }: { campaignId: string }) {
             value={link}
             aria-label="Link de convite"
             onFocus={(e) => e.target.select()}
-            className="w-full min-w-0 rounded-md border border-white/20 bg-[#111] px-3 py-2 text-sm"
+            className="w-full min-w-0 rounded-md border border-white/20 bg-zinc-950 px-3 py-2 text-sm"
           />
           <button
             type="button"

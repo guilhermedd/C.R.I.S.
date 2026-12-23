@@ -44,7 +44,7 @@ export default function ClassDetailsView({ cls }: { cls: Class }) {
   }, [cls.id]);
 
   return (
-    <article className="space-y-8 rounded-md bg-[#1f1f1f] px-6 py-5 leading-relaxed">
+    <article className="space-y-8 rounded-md bg-zinc-900 px-6 py-5 leading-relaxed">
       <div>
         <h2 className="text-3xl font-bold">{cls.name}</h2>
         <hr className="mb-4 mt-2 border-purple-500" />

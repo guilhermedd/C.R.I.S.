@@ -1,18 +1,26 @@
 import { useEffect, useState } from "react";
 import { getCharacters, deleteCharacter } from "~/services/resources";
 import { useAuth } from "~/services/auth";
-import { Navigate, NavLink } from "react-router";
+import { Link, Navigate } from "react-router";
 import {
     CircleAlert,
+    Download,
+    LoaderCircle,
     Plus,
-    Users,
-    LoaderCircle
+    Search,
 } from "lucide-react";
 
 import { CharacterOverview } from "~/components/CharacterOverview";
+import { plain } from "~/components/sheet/Catalog";
 import type { CharacterListItem } from "~/types/character";
 
 const MAX_CHARACTERS = 15;
+const EDITIONS = [["all", "Todas"], ["1", "Ordem 1"], ["2", "Ordem 2"]] as const;
+type Edition = (typeof EDITIONS)[number][0];
+
+export function meta() {
+  return [{ title: "Meus agentes · C.R.I.S." }];
+}
 
 export default function Characters() {
     const { user, loading } = useAuth();
@@ -20,6 +28,8 @@ export default function Characters() {
     const [characters, setCharacters] = useState<CharacterListItem[]>([]);
     const [error, setError] = useState("");
     const [fetching, setFetching] = useState(true);
+    const [search, setSearch] = useState("");
+    const [edition, setEdition] = useState<Edition>("all");
 
     const userId = user?.id;
 
@@ -98,163 +108,95 @@ export default function Characters() {
         return <Navigate to="/login" replace />;
     }
 
+    const query = plain(search.trim());
+    const found = characters.filter(
+        (character) =>
+            plain(character.name).includes(query) &&
+            (edition === "all" || (edition === "2") === Boolean(character.op2)),
+    );
+
     return (
-        <main className="max-w-7xl mx-auto px-6 py-10">
-
-            {/* Cabeçalho */}
-            <header className="flex flex-wrap items-center
-                               justify-between gap-4 mb-8">
-
+        <main className="mx-auto w-full max-w-[90rem] space-y-6 px-6 py-10">
+            <header className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight">
-                        Meus agentes
-                    </h1>
-
-                    <p className="text-zinc-400 text-sm mt-1">
-                        Gerencie suas fichas de personagens.
-                    </p>
+                    <h1 className="text-5xl font-bold leading-none">Meus agentes</h1>
+                    {!fetching && !error && (
+                        <p className="mt-2 text-zinc-400">
+                            {characters.length} de {MAX_CHARACTERS} fichas
+                        </p>
+                    )}
                 </div>
-
-                <NavLink
-                    to="/characters/new"
-                    className="flex items-center gap-2
-                               bg-purple-600 hover:bg-purple-700
-                               text-white font-medium text-sm
-                               px-4 py-3 rounded-lg
-                               transition-colors duration-200"
-                >
-                    <Plus size={18} />
-                    Criar agente
-                </NavLink>
-
+                <div className="flex flex-wrap gap-2">
+                    <Link to="/characters/import" className="btn-ghost">
+                        <Download size={16} aria-hidden="true" />
+                        Importar
+                    </Link>
+                    <Link to="/characters/new" className="btn-primary">
+                        <Plus size={16} aria-hidden="true" />
+                        Criar agente
+                    </Link>
+                </div>
             </header>
 
-            <hr className="border-zinc-800 mb-6" />
-
-            {/* Contador de personagens */}
-            <div className="flex items-center
-                            justify-between mb-6">
-
-                <div>
-                    <div className="flex items-center gap-2">
-                        <Users
-                            size={18}
-                            className="text-zinc-400"
+            {characters.length > 0 && (
+                <div className="flex flex-wrap items-center gap-3">
+                    <label className="field flex max-w-xs items-center gap-2">
+                        <Search size={16} aria-hidden="true" className="text-zinc-400" />
+                        <input
+                            type="search"
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            placeholder="Buscar agente"
+                            aria-label="Buscar agente"
+                            className="min-w-0 flex-1 bg-transparent focus:outline-none"
                         />
-
-                        <h2 className="font-semibold">
-                            Agentes: {characters.length}/{MAX_CHARACTERS}
-                        </h2>
+                    </label>
+                    <div role="group" aria-label="Edição" className="flex gap-2">
+                        {EDITIONS.map(([value, label]) => (
+                            <button key={value} type="button" aria-pressed={edition === value} onClick={() => setEdition(value)} className="chip">
+                                {label}
+                            </button>
+                        ))}
                     </div>
-
-                    <div className="w-32 h-1 bg-zinc-800
-                                    rounded-full mt-3 overflow-hidden">
-
-                        <div
-                            className="h-full bg-purple-500
-                                       rounded-full transition-all"
-                            style={{
-                                width: `${Math.min(
-                                    characters.length / MAX_CHARACTERS * 100,
-                                    100
-                                )}%`
-                            }}
-                        />
-
-                    </div>
-                </div>
-
-                <span className="text-xs text-zinc-500">
-                    {characters.length} personagens
-                </span>
-
-            </div>
-
-            {/* Carregamento */}
-            {fetching && (
-                <div className="grid grid-cols-1
-                                md:grid-cols-2 xl:grid-cols-3 gap-6">
-
-                    {[1, 2, 3].map((id) => (
-                        <div
-                            key={id}
-                            className="flex h-36 bg-zinc-900
-                                       border border-zinc-800
-                                       rounded-lg overflow-hidden
-                                       animate-pulse"
-                        >
-                            <div className="w-32 bg-zinc-800" />
-
-                            <div className="flex-1 p-4 space-y-3">
-                                <div className="h-5 w-3/4
-                                                bg-zinc-800 rounded" />
-
-                                <div className="h-3 w-1/2
-                                                bg-zinc-800 rounded" />
-
-                                <div className="h-3 w-2/3
-                                                bg-zinc-800 rounded" />
-                            </div>
-                        </div>
-                    ))}
-
                 </div>
             )}
 
-            {/* Erros */}
             {error && (
-                <div
-                    role="alert"
-                    className="flex items-center gap-3
-                               bg-red-500/10 border border-red-500/40
-                               text-red-400 rounded-lg p-4 text-sm"
-                >
-                    <CircleAlert
-                        size={20}
-                        className="shrink-0"
-                    />
-
-                    <span>{error}</span>
-                </div>
+                <p role="alert" className="flex items-center gap-3 rounded-lg bg-red-500/10 p-4 text-sm text-red-300">
+                    <CircleAlert size={20} aria-hidden="true" className="shrink-0" />
+                    {error}
+                </p>
             )}
 
-            {/* Lista de personagens */}
-            {!fetching && !error && (
-                <div className="grid grid-cols-1
-                                md:grid-cols-2 xl:grid-cols-3 gap-6">
-
-                    {characters.map((character) => (
-                        <CharacterOverview
-                            key={character.id}
-                            character={character}
-                            onDelete={handleDelete}
-                        />
+            {fetching ? (
+                <div aria-label="Carregando agentes" className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+                    {[1, 2, 3].map((id) => (
+                        <div key={id} className="h-44 animate-pulse rounded-xl bg-zinc-900" />
                     ))}
-
-                    {/* Card para criar personagem */}
-                    {characters.length < MAX_CHARACTERS && (
-                        <NavLink
-                            to="/characters/new"
-                            className="min-h-36 flex flex-col
-                                       items-center justify-center gap-2
-                                       rounded-lg border border-dashed
-                                       border-zinc-700 text-zinc-500
-                                       hover:border-purple-500
-                                       hover:text-purple-400
-                                       hover:bg-purple-500/5
-                                       transition-colors duration-200"
-                        >
-                            <Plus size={28} />
-
-                            <span className="text-sm font-medium">
-                                Novo agente
-                            </span>
-                        </NavLink>
-                    )}
-
                 </div>
+            ) : (
+                !error && (
+                    <>
+                        {characters.length > 0 && found.length === 0 && (
+                            <p className="py-10 text-center text-zinc-400">Nenhum agente encontrado.</p>
+                        )}
+                        <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+                            {found.map((character) => (
+                                <CharacterOverview key={character.id} character={character} onDelete={handleDelete} />
+                            ))}
+                            {characters.length < MAX_CHARACTERS && (
+                                <Link
+                                    to="/characters/new"
+                                    className="flex min-h-44 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-zinc-600 font-semibold text-zinc-300 transition hover:border-purple-500 hover:text-white"
+                                >
+                                    <Plus size={28} aria-hidden="true" />
+                                    {characters.length === 0 ? "Criar o primeiro agente" : "Novo agente"}
+                                </Link>
+                            )}
+                        </div>
+                    </>
+                )
             )}
-
         </main>
     );
 }

@@ -1,3 +1,5 @@
+import type { Op2Data } from "./op2";
+
 // ---------- Perícias ----------
 export const SKILL_NAMES = [
   "acrobacia", "adestramento", "artes", "atletismo", "atualidades", "ciencias",
@@ -124,6 +126,7 @@ export type Character = {
   prestige_points: number;
 
   skills: Skills;
+  op2?: Op2Data | null; // preenchido = ficha de Ordem 2 (ver supabase/ordem2.sql)
 
   created_at: string;
   updated_at: string;

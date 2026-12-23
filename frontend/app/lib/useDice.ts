@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { rerollDie, rerollLowest } from "~/lib/dice";
+import { nudgeDie, rerollDie, rerollLowest } from "~/lib/dice";
 import type { Roll } from "~/lib/dice";
 import { playDiceSound } from "~/lib/diceSound";
 
@@ -22,8 +22,18 @@ export function useDice({ shareRoll, shareReroll }: Share) {
     shareReroll(next);
   }
 
+  // Devolve se o dado mudou mesmo
+  function nudge(group: number, die: number, amount: 1 | -1) {
+    const next = roll && nudgeDie(roll, group, die, amount);
+    if (!next) return false;
+    setRoll(next);
+    shareReroll(next);
+    return true;
+  }
+
   return {
     handleRoll,
+    nudge,
     result: {
       roll,
       onClose: () => setRoll(null),

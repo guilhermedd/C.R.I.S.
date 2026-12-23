@@ -168,7 +168,7 @@ export default function ClassProgress({
         </header>
         {automatic.length === 0 && <p className="text-white/60">Nenhuma habilidade neste NEX.</p>}
         {automatic.map((ability) => (
-          <details key={`${ability.nex}-${ability.name}`} className="rounded-md bg-[#1f1f1f] px-4 py-3">
+          <details key={`${ability.nex}-${ability.name}`} className="rounded-md bg-zinc-900 px-4 py-3">
             <summary className="cursor-pointer font-bold">
               <span className="text-purple-400">NEX {ability.nex}%</span> {ability.name}
             </summary>
@@ -201,7 +201,7 @@ function Option({
   children: ReactNode;
 }) {
   return (
-    <div className="flex items-start gap-3 rounded-md bg-[#1f1f1f] px-4 py-2">
+    <div className="flex items-start gap-3 rounded-md bg-zinc-900 px-4 py-2">
       <details className="min-w-0 flex-1 py-1">
         <summary className="cursor-pointer font-bold">{name}</summary>
         <div className="mt-2 space-y-2 whitespace-pre-line text-sm text-white/80">{children}</div>

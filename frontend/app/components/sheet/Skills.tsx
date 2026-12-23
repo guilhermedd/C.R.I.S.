@@ -29,10 +29,10 @@ export default function Skills({
     });
 
   return (
-    <section>
-      <h2 className="text-center text-sm font-bold uppercase">Perícias</h2>
+    <section className="panel self-start">
+      <h2 className="text-2xl font-bold leading-none">Perícias</h2>
       <table className="w-full text-sm">
-        <thead className="text-[0.65rem] uppercase text-white/60">
+        <thead className="text-xs text-zinc-400">
           <tr>
             <th className="w-7"><span className="sr-only">Rolar</span></th>
             <th className="py-2 text-left">Perícia</th>
@@ -42,25 +42,26 @@ export default function Skills({
             <th>Outros</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody className="divide-y divide-zinc-800">
           {SKILL_NAMES.map((name) => {
             const { attribute, trainedOnly, loadPenalty } = SKILL_RULES[name];
             const { training, bonus } = character.skills[name] ?? NO_SKILL;
             const label = SKILL_LABELS[name];
             const total = training + bonus;
+            const roll = () => onRoll(rollTest(label, character[attribute], total));
 
             return (
-              <tr key={name} className={training > 0 ? "text-green-500" : undefined}>
+              <tr key={name} className={training > 0 ? "font-semibold text-white" : "text-zinc-400"}>
                 <td className="py-1">
-                  <RollButton
-                    label={`Rolar ${label}`}
-                    onClick={() => onRoll(rollTest(label, character[attribute], total))}
-                  />
+                  <RollButton label={`Rolar ${label}`} onClick={roll} />
                 </td>
                 <td>
-                  {label}
-                  {trainedOnly && "*"}
-                  {loadPenalty && "+"}
+                  {/* O dado ao lado já atende o teclado e o leitor de tela */}
+                  <button type="button" tabIndex={-1} aria-hidden="true" title={`Rolar ${label}`} onClick={roll} className="w-full cursor-pointer py-1 text-left transition hover:text-purple-400 disabled:pointer-events-none">
+                    {label}
+                    {trainedOnly && "*"}
+                    {loadPenalty && "+"}
+                  </button>
                 </td>
                 <td className="text-center">({ATTRIBUTE_SHORT[attribute]})</td>
                 <td className="text-center tabular-nums">({total})</td>

@@ -6,7 +6,7 @@ import { imageUrl } from "~/services/images";
 import type { Campaign, CampaignValues } from "~/types/campaign";
 
 const inputStyle =
-  "w-full rounded-md border border-white/20 bg-[#111] px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500";
+  "field";
 
 type Props = {
   campaign?: Campaign; // sem campanha, o formulário cria uma nova

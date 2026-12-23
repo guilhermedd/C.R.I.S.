@@ -14,6 +14,10 @@ import type { ClassChoice, Origin } from "~/types/character";
 const STEPS = ["Atributos", "Origem", "Classe", "Toques Finais"];
 const POINTS_TO_SPEND = 4;
 
+export function meta() {
+  return [{ title: "Criar agente · C.R.I.S." }];
+}
+
 export default function NewCharacter() {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
@@ -79,7 +83,7 @@ export default function NewCharacter() {
           <button
             type="button"
             onClick={() => setStep(step - 1)}
-            className="rounded-base border border-default-medium px-5 py-2.5 text-white hover:bg-white/10"
+            className="rounded-md border border-zinc-600 px-5 py-2.5 text-white hover:bg-white/10"
           >
             Voltar
           </button>
@@ -88,7 +92,7 @@ export default function NewCharacter() {
           <button
             type="button"
             onClick={goNext}
-            className="rounded-base bg-purple-600 px-5 py-2.5 font-medium text-white hover:bg-purple-500 disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-md bg-purple-600 px-5 py-2.5 font-medium text-white hover:bg-purple-500 disabled:cursor-not-allowed disabled:opacity-40"
           >
             Próximo
           </button>

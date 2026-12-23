@@ -101,7 +101,7 @@ export default function ThreatsInPlay({
             value={chosen}
             onChange={(e) => setChosen(e.target.value)}
             aria-label="Ameaça para adicionar"
-            className="min-w-0 rounded-md border border-white/20 bg-[#111] px-3 py-2 text-sm"
+            className="min-w-0 rounded-md border border-white/20 bg-zinc-950 px-3 py-2 text-sm"
           >
             <option value="">
               {loading || catalog.length > 0 ? "Escolha uma ameaça" : "Nenhuma cadastrada"}

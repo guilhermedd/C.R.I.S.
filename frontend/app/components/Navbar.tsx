@@ -1,17 +1,20 @@
-import { NavLink, useNavigate } from "react-router";
+import { Link, NavLink, useNavigate } from "react-router";
+import { LogOut, Shield, Skull, Swords, Users } from "lucide-react";
+import { D20Icon } from "~/components/sheet/Dice";
 import { signOut, useAuth, useIsAdmin } from "~/services/auth";
+
+const LINKS = [
+  { to: "/characters", label: "Agentes", icon: Users },
+  { to: "/campaigns", label: "Campanhas", icon: Swords },
+  { to: "/threats", label: "Ameaças", icon: Skull },
+];
 
 export default function Navbar() {
   const { isLoggedIn, loading } = useAuth();
   const { isAdmin } = useIsAdmin();
   const navigate = useNavigate();
 
-  const navStyle = ({ isActive }: { isActive: boolean }) =>
-    `px-4 py-2 rounded-lg transition-colors duration-200 ${
-      isActive
-        ? "bg-zinc-800 text-white"
-        : "text-zinc-400 hover:text-white hover:bg-zinc-800"
-    }`;
+  const links = isAdmin ? [...LINKS, { to: "/admin", label: "Admin", icon: Shield }] : LINKS;
 
   async function handleLogout() {
     try {
@@ -23,68 +26,62 @@ export default function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-50 w-full
-                       bg-zinc-950/95 backdrop-blur-md
-                       border-b border-zinc-800">
+    <>
+      <header className="sticky top-0 z-40 w-full border-b border-zinc-800 bg-zinc-950 print:hidden">
+        <nav aria-label="Principal" className="mx-auto flex h-16 max-w-[90rem] items-center gap-6 px-6">
+          <Link to="/" className="flex items-center gap-2 font-display text-3xl font-bold leading-none tracking-wide">
+            <D20Icon className="h-7 w-7 text-purple-400" />
+            C.R.I.S.
+          </Link>
 
-      <nav className="max-w-7xl mx-auto px-6 py-4
-                      flex flex-wrap items-center justify-between gap-4">
-
-        <NavLink
-          to="/"
-          className="text-2xl font-bold tracking-widest
-                     text-white"
-        >
-          C.R.I.S.
-        </NavLink>
-
-        {loading ? (
-          <span className="text-zinc-500 text-sm">
-            Carregando...
-          </span>
-        ) : isLoggedIn ? (
-          <>
-            <div className="flex flex-wrap items-center gap-2">
-              <NavLink to="/characters" className={navStyle}>
-                Agentes
-              </NavLink>
-
-              <NavLink to="/campaigns" className={navStyle}>
-                Campanhas
-              </NavLink>
-
-              <NavLink to="/threats" className={navStyle}>
-                Ameaças
-              </NavLink>
-
-              {isAdmin && (
-                <NavLink to="/admin" className={navStyle}>
-                  Admin
+          {isLoggedIn && (
+            <div className="hidden h-full items-stretch gap-1 sm:flex">
+              {links.map(({ to, label }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  className={({ isActive }) =>
+                    `flex items-center border-b-3 px-3 pt-0.5 font-medium transition ${
+                      isActive ? "border-purple-500 text-white" : "border-transparent text-zinc-400 hover:text-white"
+                    }`
+                  }
+                >
+                  {label}
                 </NavLink>
-              )}
+              ))}
             </div>
+          )}
 
-            <button
-              onClick={handleLogout}
-              className="border border-red-500/40
-                         text-red-400 px-4 py-2 rounded-lg
-                         hover:bg-red-500/10
-                         cursor-pointer transition-colors"
+          <div className="ml-auto">
+            {loading ? null : isLoggedIn ? (
+              <button type="button" onClick={handleLogout} className="btn-ghost">
+                <LogOut size={16} aria-hidden="true" />
+                Sair
+              </button>
+            ) : (
+              <Link to="/login" className="btn-primary">Entrar</Link>
+            )}
+          </div>
+        </nav>
+      </header>
+
+      {/* No celular, os atalhos ficam ao alcance do polegar */}
+      {isLoggedIn && (
+        <nav aria-label="Atalhos" className="fixed inset-x-0 bottom-0 z-40 flex border-t border-zinc-800 bg-zinc-950 pb-[env(safe-area-inset-bottom)] sm:hidden print:hidden">
+          {links.map(({ to, label, icon: Icon }) => (
+            <NavLink
+              key={to}
+              to={to}
+              className={({ isActive }) =>
+                `flex flex-1 flex-col items-center gap-1 py-2 text-xs ${isActive ? "text-purple-300" : "text-zinc-400"}`
+              }
             >
-              Sair
-            </button>
-          </>
-        ) : (
-          <NavLink
-            to="/login"
-            className="bg-blue-600 hover:bg-blue-700
-                       text-white px-5 py-2 rounded-lg
-                       transition-colors"
-          >
-            Login
-          </NavLink>
-        )}
-      </nav>
-    </header>
+              <Icon size={20} aria-hidden="true" />
+              {label}
+            </NavLink>
+          ))}
+        </nav>
+      )}
+    </>
   );
 }

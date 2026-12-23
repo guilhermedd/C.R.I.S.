@@ -1,23 +1,22 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router";
 import RollFeed from "~/components/campaign/RollFeed";
-import CharacterAvatar from "~/components/CharacterAvatar";
 import { automaticAbilities, pendingChoices, pendingCount } from "~/lib/progression";
 import { recalculated } from "~/lib/rules";
 import { useCampaignRolls } from "~/lib/useCampaignRolls";
 import { useDice } from "~/lib/useDice";
 import { useCharacterSheet } from "~/lib/useCharacterSheet";
-import type { SaveStatus } from "~/lib/useCharacterSheet";
-import { getCharacterCampaign, subscribeToCharacters } from "~/services/campaigns";
-import { getCharacter, getChildren, getClassWithDetails, insertChild } from "~/services/resources";
-import type { Campaign } from "~/types/campaign";
+import { useCharacterCampaign, useLiveVitals } from "~/lib/useSheetCampaign";
+import { getChildren, getClassWithDetails, insertChild } from "~/services/resources";
 import type { Ability, CharacterWithRelations, ClassWithDetails } from "~/types/character";
 import Attributes from "./Attributes";
+import AvatarInput from "./AvatarInput";
 import CharacterStatus from "./CharacterStatus";
 import ClassProgress from "./ClassProgress";
 import { RollResult } from "./Dice";
 import { LineInput } from "./inputs";
-import SheetTabs from "./SheetTabs";
+import SaveIndicator from "./SaveIndicator";
+import SheetTabs, { firstTab } from "./SheetTabs";
 import type { Tab } from "./SheetTabs";
 import Skills from "./Skills";
 
@@ -30,7 +29,7 @@ export default function CharacterSheet({
   readOnly?: boolean;
 }) {
   const { character, update, receive, status, retry } = useCharacterSheet(initial);
-  const [tab, setTab] = useState<Tab>("combat");
+  const [tab, setTab] = useState<Tab>(firstTab);
   const [gained, setGained] = useState<string[]>([]);
   const { details, abilities, version, error, reload } = useClassData(character);
 
@@ -65,11 +64,11 @@ export default function CharacterSheet({
   }
 
   return (
-    <div className="grid gap-8 text-white md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_21rem_minmax(0,1.25fr)] lg:grid-rows-[auto_1fr]">
+    <div className="grid gap-6 text-white md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_21rem_minmax(0,1.25fr)] lg:grid-rows-[auto_1fr]">
       {/* "disabled" trava todos os campos e botões de dentro */}
       <fieldset disabled={readOnly} className="contents">
-      <header className="flex items-center gap-5 md:col-span-2">
-        <CharacterAvatar name={character.name} url={character.avatar_url} />
+      <header className="panel flex items-center gap-5 md:col-span-2">
+        <AvatarInput character={character} onChange={(avatar_url) => update({ avatar_url })} />
         <div className="grid min-w-0 flex-1 gap-x-6 gap-y-1 sm:grid-cols-2">
           <LineInput label="Personagem" required value={character.name} onChange={(name) => update({ name })} />
           <LineInput label="Jogador" value={character.player_name ?? ""} onChange={(player_name) => update({ player_name })} />
@@ -81,7 +80,7 @@ export default function CharacterSheet({
         </div>
       </header>
 
-      <div className="min-w-0 space-y-5 lg:col-start-1">
+      <div className="panel min-w-0 space-y-5 lg:col-start-1">
         <Attributes attributes={character} update={update} />
         <CharacterStatus
           character={character}
@@ -176,48 +175,6 @@ export default function CharacterSheet({
   );
 }
 
-// Campanha que recebe os lançamentos desta ficha
-function useCharacterCampaign(characterId: string) {
-  const [campaign, setCampaign] = useState<Pick<Campaign, "id" | "name"> | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    getCharacterCampaign(characterId)
-      .then((found) => !cancelled && setCampaign(found))
-      .catch((err) => console.error("Erro ao buscar a campanha do agente:", err)); // a ficha funciona sem ela
-    return () => {
-      cancelled = true;
-    };
-  }, [characterId]);
-
-  return campaign;
-}
-
-// Em campanha, o mestre pode mudar vida e determinação com a ficha aberta
-function useLiveVitals(
-  characterId: string,
-  inCampaign: boolean,
-  receive: (row: Partial<CharacterWithRelations>) => void,
-) {
-  useEffect(() => {
-    if (!inCampaign) return;
-
-    async function catchUp() {
-      try {
-        const current = await getCharacter(characterId);
-        if (current) receive(current);
-      } catch (err) {
-        console.error("Erro ao atualizar vida e determinação:", err);
-      }
-    }
-
-    return subscribeToCharacters([characterId], {
-      onConnected: () => void catchUp(),
-      onChange: receive,
-    });
-  }, [characterId, inCampaign, receive]);
-}
-
 // Detalhes da classe e habilidades já registradas, usados para saber o que o NEX libera.
 // "version" muda quando a lista da aba Habilidades precisa ser recarregada.
 function useClassData(character: CharacterWithRelations) {
@@ -270,26 +227,8 @@ function useClassData(character: CharacterWithRelations) {
 function ReadOnlyLine({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex min-w-0 items-end gap-2">
-      <span className="shrink-0 text-xs font-bold uppercase text-white/60">{label}</span>
-      <span className="w-full truncate border-b border-white/70 px-0.5">{value}</span>
+      <span className="shrink-0 text-xs font-semibold text-zinc-400">{label}</span>
+      <span className="w-full truncate border-b border-zinc-600 px-0.5">{value}</span>
     </div>
-  );
-}
-
-function SaveIndicator({ status, onRetry }: { status: SaveStatus; onRetry: () => void }) {
-  if (status === "error") {
-    return (
-      <p role="alert" className="text-right text-sm text-red-400">
-        Não foi possível salvar.{" "}
-        <button type="button" onClick={onRetry} className="cursor-pointer underline">
-          Tentar de novo
-        </button>
-      </p>
-    );
-  }
-  return (
-    <p className="text-right text-sm text-white/50">
-      {status === "saving" ? "Salvando..." : "Tudo salvo"}
-    </p>
   );
 }

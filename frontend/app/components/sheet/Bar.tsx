@@ -41,8 +41,8 @@ export default function Bar({
 
   return (
     <div role="group" aria-label={label}>
-      <h3 className="mb-1 text-center text-sm font-bold uppercase text-white/60">{label}</h3>
-      <div className="relative flex h-10 items-center justify-between border border-white/60 px-1">
+      <h3 className="mb-1 font-display text-lg font-bold leading-none">{label}</h3>
+      <div className="relative flex h-10 items-center justify-between overflow-hidden rounded-md bg-zinc-800 px-1 font-semibold">
         <div className={`absolute inset-y-0 left-0 transition-all ${color}`} style={{ width: `${width}%` }} />
         <div className="relative flex">
           {button(-BIG_STEP, <ChevronsLeft size={22} />)}

@@ -3,14 +3,16 @@ import type { FormEvent, ReactNode } from "react";
 import { TEXT_AREAS } from "~/components/character/FinalTouchStep";
 import ClassDetailsView from "~/components/character/ClassDetailsView";
 import { SKILL_RULES } from "~/constants/skills";
-import { rollExpression, rollTest } from "~/lib/dice";
+import { criticalDamage, rollExpression, rollTest } from "~/lib/dice";
 import type { Roll } from "~/lib/dice";
 import type { UpdateSheet } from "~/lib/useCharacterSheet";
 import { SKILL_LABELS } from "~/types/character";
 import type { Attack, CharacterWithRelations, Class } from "~/types/character";
+import { OP1_ITEMS, OP1_WEAPONS } from "~/data/op1Catalog";
 import ChildList from "./ChildList";
 import type { Field } from "./ChildList";
 import { D20Icon, RollButton } from "./Dice";
+import Tabs, { savedTabs } from "./Tabs";
 
 const TABS = {
   combat: "Combate",
@@ -20,6 +22,7 @@ const TABS = {
   description: "Descrição",
 } as const;
 export type Tab = keyof typeof TABS;
+export const firstTab = () => savedTabs("ordem-1", TABS)[0];
 
 type Props = {
   character: CharacterWithRelations;
@@ -42,32 +45,13 @@ export default function SheetTabs({
 
   return (
     <section className="min-w-0 space-y-6">
-      <div role="tablist" aria-label="Seções da ficha" className="flex flex-wrap justify-between gap-x-2 gap-y-2">
-        {(Object.keys(TABS) as Tab[]).map((key) => (
-          <button
-            key={key}
-            type="button"
-            role="tab"
-            id={`tab-${key}`}
-            aria-selected={tab === key}
-            aria-controls="sheet-panel"
-            onClick={() => onTab(key)}
-            className={`cursor-pointer border-b-2 px-0.5 pb-1 text-[0.8rem] uppercase transition ${
-              tab === key
-                ? "border-purple-500 text-white"
-                : "border-transparent text-white/60 hover:text-white"
-            }`}
-          >
-            {TABS[key]}
-          </button>
-        ))}
-      </div>
+      <Tabs id="ordem-1" tabs={TABS} value={tab} onChange={onTab} />
 
       <div role="tabpanel" id="sheet-panel" aria-labelledby={`tab-${tab}`}>
         {tab === "combat" && <CombatTab {...props} />}
         {tab === "abilities" && <AbilitiesTab {...props} />}
         {tab === "rituals" && <RitualsTab characterId={props.character.id} readOnly={props.readOnly} />}
-        {tab === "inventory" && <InventoryTab characterId={props.character.id} readOnly={props.readOnly} />}
+        {tab === "inventory" && <InventoryTab character={props.character} readOnly={props.readOnly} />}
         {tab === "description" && <DescriptionTab {...props} />}
       </div>
     </section>
@@ -118,8 +102,9 @@ function CombatTab({ character, onRoll, readOnly }: Props) {
     onRoll(rollTest(`Ataque: ${attack.name}`, attribute, training + bonus + attack.attack_bonus));
   }
 
-  function rollDamage(attack: Attack) {
-    const roll = rollExpression(`Dano: ${attack.name}`, attack.damage, attack.damage_bonus);
+  function rollDamage(attack: Attack, critical = false) {
+    const damage = critical ? criticalDamage(attack.damage, attack.critical) : attack.damage;
+    const roll = rollExpression(`Dano${critical ? " crítico" : ""}: ${attack.name}`, damage, attack.damage_bonus);
     if (roll) onRoll(roll);
   }
 
@@ -151,6 +136,7 @@ function CombatTab({ character, onRoll, readOnly }: Props) {
         characterId={character.id}
         fields={ATTACK_FIELDS}
         addLabel="Novo Ataque"
+        catalog={{ title: "Armas prontas", entries: OP1_WEAPONS }}
         emptyText="Você ainda não possui ataques"
         validate={(values) =>
           rollExpression("", String(values.damage)) ? null : "Escreva o dano em um formato como 1d6+2."
@@ -169,6 +155,10 @@ function CombatTab({ character, onRoll, readOnly }: Props) {
                 Dano {attack.damage}
                 {attack.damage_bonus !== 0 &&
                   ` ${attack.damage_bonus > 0 ? "+" : "−"} ${Math.abs(attack.damage_bonus)}`}
+              </span>
+              <span className="flex items-center gap-2">
+                <RollButton label={`Rolar dano crítico de ${attack.name}`} onClick={() => rollDamage(attack, true)} />
+                Dano crítico
               </span>
             </div>
             <Facts
@@ -209,7 +199,7 @@ const ABILITY_FIELDS: Field[] = [
   { key: "description", label: "Descrição", type: "textarea" },
 ];
 
-function AbilitiesTab({
+export function AbilitiesTab({
   character,
   readOnly,
   classProgress,
@@ -242,7 +232,7 @@ function AbilitiesTab({
       </ChildList>
 
       {origin && (
-        <details className="rounded-md bg-[#1f1f1f] p-4">
+        <details className="rounded-md bg-zinc-900 p-4">
           <summary className="cursor-pointer font-bold">Origem: {origin.power_name}</summary>
           <Text text={origin.power_description} />
         </details>
@@ -257,7 +247,7 @@ function ClassReference({ cls }: { cls: Class }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <section className="rounded-md bg-[#1f1f1f] p-4">
+    <section className="rounded-md bg-zinc-900 p-4">
       <button
         type="button"
         onClick={() => setOpen(!open)}
@@ -301,7 +291,7 @@ const RITUAL_FIELDS: Field[] = [
   { key: "verdadeiro", label: "Verdadeiro", type: "textarea" },
 ];
 
-function RitualsTab({ characterId, readOnly }: { characterId: string; readOnly: boolean }) {
+export function RitualsTab({ characterId, readOnly }: { characterId: string; readOnly: boolean }) {
   return (
     <ChildList
       table="character_rituals"
@@ -338,6 +328,10 @@ function RitualsTab({ characterId, readOnly }: { characterId: string; readOnly: 
 
 /* ---------- Inventário ---------- */
 
+// Limite pela Força; habilidades e mochilas que aumentam a carga não entram na conta
+const SPACES_PER_STRENGTH = 5;
+const NO_STRENGTH_SPACES = 2;
+
 const ITEM_FIELDS: Field[] = [
   { key: "name", label: "Nome", required: true },
   { key: "category", label: "Categoria", type: "select", initial: "0", options: toOptions(["0", "I", "II", "III", "IV"]) },
@@ -347,7 +341,10 @@ const ITEM_FIELDS: Field[] = [
   { key: "description", label: "Descrição", type: "textarea" },
 ];
 
-function InventoryTab({ characterId, readOnly }: { characterId: string; readOnly: boolean }) {
+function InventoryTab({ character, readOnly }: { character: CharacterWithRelations; readOnly: boolean }) {
+  const { id: characterId, strength } = character;
+  const capacity = strength > 0 ? strength * SPACES_PER_STRENGTH : NO_STRENGTH_SPACES;
+
   return (
     <ChildList
       table="character_items"
@@ -355,6 +352,16 @@ function InventoryTab({ characterId, readOnly }: { characterId: string; readOnly
       characterId={characterId}
       fields={ITEM_FIELDS}
       addLabel="Novo Item"
+      catalog={{ title: "Itens prontos", entries: OP1_ITEMS }}
+      summary={(rows) => {
+        const used = rows.reduce((sum, item) => sum + item.space * item.quantity, 0);
+        return (
+          <p className={`text-sm ${used > capacity ? "text-red-400" : "text-zinc-400"}`}>
+            Carga: <strong className="tabular-nums text-white">{used}/{capacity}</strong> espaços
+            {used > capacity && ". Você está sobrecarregado."}
+          </p>
+        );
+      }}
       emptyText="Seu inventário está vazio"
       validate={(values) =>
         Number(values.quantity) < 0 || Number(values.space) < 0
@@ -389,7 +396,7 @@ const DESCRIPTION_FIELDS = [
   { key: "notes", label: "Anotações", placeholder: "Pistas, contatos, lembretes..." },
 ] as const;
 
-function DescriptionTab({ character, update, readOnly }: Props) {
+export function DescriptionTab({ character, update, readOnly }: Props) {
   return (
     <div className="space-y-4">
       {DESCRIPTION_FIELDS.map(({ key, label, placeholder }) => (
@@ -401,7 +408,7 @@ function DescriptionTab({ character, update, readOnly }: Props) {
             onChange={(e) => update({ [key]: e.target.value })}
             placeholder={readOnly ? "Vazio" : placeholder}
             readOnly={readOnly}
-            className="w-full rounded-sm border border-white/20 bg-[#1f1f1f] px-2 py-1.5 placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-purple-500"
+            className="w-full rounded-sm border border-white/20 bg-zinc-900 px-2 py-1.5 placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-purple-500"
           />
         </label>
       ))}
@@ -413,7 +420,7 @@ function DescriptionTab({ character, update, readOnly }: Props) {
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
-function Facts({ items }: { items: [label: string, value: string | null][] }) {
+export function Facts({ items }: { items: [label: string, value: string | null][] }) {
   return (
     <dl className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
       {items.map(
@@ -429,7 +436,7 @@ function Facts({ items }: { items: [label: string, value: string | null][] }) {
   );
 }
 
-function Text({ title, text }: { title?: string; text: string | null }) {
+export function Text({ title, text }: { title?: string; text: string | null }) {
   if (!text) return null;
   return (
     <p className="whitespace-pre-line text-sm text-white/80">

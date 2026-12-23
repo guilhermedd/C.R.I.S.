@@ -111,6 +111,19 @@ export async function insertChild<T extends ChildTable>(
   return data as ChildRow<T>;
 }
 
+// Várias linhas de uma vez, na ordem da lista
+export async function insertChildren(
+  table: ChildTable,
+  characterId: string,
+  rows: ChildValues[],
+): Promise<void> {
+  if (rows.length === 0) return;
+  const { error } = await supabase
+    .from(table as string)
+    .insert(rows.map((row, i) => ({ ...row, character_id: characterId, position: i + 1 })));
+  if (error) throw error;
+}
+
 export async function updateChild<T extends ChildTable>(
   table: T,
   id: string,

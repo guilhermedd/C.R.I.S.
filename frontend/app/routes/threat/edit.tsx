@@ -5,6 +5,10 @@ import { useIsAdmin } from "~/services/auth";
 import { getThreat } from "~/services/threats";
 import type { Threat } from "~/types/threat";
 
+export function meta() {
+  return [{ title: "Editar ameaça · C.R.I.S." }];
+}
+
 export default function EditThreat() {
   const { id = "" } = useParams();
   const { isAdmin, loading } = useIsAdmin();
@@ -42,7 +46,7 @@ export default function EditThreat() {
       <Link to="/threats" className="text-sm text-purple-500 hover:text-purple-400">
         ← Ameaças
       </Link>
-      <div className="space-y-6 rounded-md bg-[#1f1f1f] p-6 text-white">
+      <div className="space-y-6 rounded-md bg-zinc-900 p-6 text-white">
         <h1 className="text-3xl font-bold">Editar ameaça</h1>
         {error ? (
           <p role="alert" className="text-red-400">{error}</p>

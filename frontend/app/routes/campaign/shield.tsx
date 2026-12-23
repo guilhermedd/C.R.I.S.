@@ -10,6 +10,10 @@ import { useDice } from "~/lib/useDice";
 import { usePlayers } from "~/lib/usePlayers";
 import { useAuth } from "~/services/auth";
 
+export function meta() {
+  return [{ title: "Escudo do mestre · C.R.I.S." }];
+}
+
 export default function MasterShield() {
   const { id } = useParams();
   const { user, loading } = useAuth();
@@ -33,7 +37,7 @@ export default function MasterShield() {
         <>
           <header>
             <p className="text-sm text-zinc-400">Escudo do mestre</p>
-            <h1 className="break-words text-3xl font-bold tracking-tight">{campaign.name}</h1>
+            <h1 className="break-words text-5xl font-bold leading-none">{campaign.name}</h1>
           </header>
           <Shield key={campaign.id} campaignId={campaign.id} />
         </>

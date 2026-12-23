@@ -57,7 +57,7 @@ export default function ClassStep({ selectedClass, setSelectedClass }: Props) {
         </div>
 
         {selectedClass === "mundano" ? (
-          <article className="rounded-md bg-[#1f1f1f] px-6 py-5">
+          <article className="rounded-md bg-zinc-900 px-6 py-5">
             <h2 className="text-3xl font-bold">Mundano</h2>
             <hr className="mb-4 mt-2 border-purple-500" />
             <p>Seu personagem começa como uma pessoa comum, sem classe.</p>
@@ -140,7 +140,7 @@ function ClassCard({
 
   return (
     <article
-      className={`flex flex-col rounded-md bg-[#1f1f1f] px-4 pb-4 pt-4 ${
+      className={`flex flex-col rounded-md bg-zinc-900 px-4 pb-4 pt-4 ${
         selected ? "ring-2 ring-purple-500" : ""
       }`}
     >
@@ -152,7 +152,7 @@ function ClassCard({
         role="region"
         aria-label={`Detalhes de ${cls.name}`}
         tabIndex={0}
-        className="h-[30rem] space-y-4 overflow-y-auto pr-4 pt-4 text-justify leading-relaxed [scrollbar-color:#111_#1f1f1f] [scrollbar-width:thin] focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+        className="h-[30rem] space-y-4 overflow-y-auto pr-4 pt-4 leading-relaxed [scrollbar-color:var(--color-zinc-600)_transparent] [scrollbar-width:thin] focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
       >
         {paragraphs.map((p, i) => (
           <p key={i} className={i === 0 ? "font-bold" : undefined}>

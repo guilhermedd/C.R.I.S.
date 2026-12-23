@@ -38,7 +38,7 @@ export const TEXT_AREAS: {
 ];
 
 const inputStyle =
-  "w-full rounded-sm border border-white/20 bg-[#1f1f1f] px-2 py-1.5 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-purple-500";
+  "w-full rounded-sm border border-white/20 bg-zinc-900 px-2 py-1.5 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-purple-500";
 
 type Props = {
   value: FinalTouches;
@@ -58,7 +58,7 @@ export default function FinalTouchStep({ value, onChange, onFinish, saving, erro
 
   return (
     <form onSubmit={handleSubmit} className="mx-auto max-w-4xl space-y-5 px-8 py-6 text-white">
-      <p className="text-justify leading-relaxed">
+      <p className="leading-relaxed">
         Até aqui, você definiu as características mecânicas de sua ficha — mas um
         bom personagem é mais do que apenas números. Agora, vamos trabalhar na
         descrição de seu agente, definindo aspectos como nome, gênero e idade.

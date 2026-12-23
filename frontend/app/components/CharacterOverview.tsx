@@ -1,105 +1,79 @@
+import { Link } from "react-router";
+import { Trash2, UserRound } from "lucide-react";
+import EditionTag from "~/components/EditionTag";
 import type { CharacterListItem } from "~/types/character";
-import { NavLink } from "react-router";
-import { Settings, UserRound, Trash2 } from "lucide-react";
-
-type Props = {
-    character: CharacterListItem;
-    onSettings?: (character: CharacterListItem) => void;
-    onDelete: (id: string) => Promise<void>;
-};
+import { OP2_PROFILES } from "~/types/op2";
 
 export function CharacterOverview({
-    character,
-    onSettings,
-    onDelete
-}: Props) {
-    const createdAt = new Date(
-        character.created_at
-    ).toLocaleDateString("pt-BR");
+  character,
+  onDelete,
+}: {
+  character: CharacterListItem;
+  onDelete: (id: string) => Promise<void>;
+}) {
+  const { op2 } = character;
+  const role = op2
+    ? [op2.profile && OP2_PROFILES[op2.profile].label, op2.occupation].filter(Boolean).join(", ") || "Sem perfil"
+    : [character.class?.name ?? "Mundano", character.path?.name].filter(Boolean).join(", ");
 
-    return (
-        <article
-            className="relative flex bg-zinc-900
-                       border border-zinc-800 rounded-lg
-                       overflow-hidden hover:border-zinc-600
-                       transition-colors duration-300"
-        >
-            {/* Foto do personagem */}
-            <div className="w-32 shrink-0 bg-zinc-800
-                            flex items-center justify-center
-                            overflow-hidden">
+  return (
+    <article className="group relative flex min-h-44 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900 transition focus-within:border-zinc-500 hover:border-zinc-500">
+      <div className={`flex w-32 shrink-0 items-center justify-center ${op2 ? "bg-[#0f3d3a]" : "bg-[#2b0d47]"}`}>
+        {character.avatar_url ? (
+          <img src={character.avatar_url} alt="" className="h-full w-full object-cover" />
+        ) : (
+          <UserRound size={48} aria-hidden="true" className="text-white/40" />
+        )}
+      </div>
 
-                {character.avatar_url ? (
-                    <img
-                        src={character.avatar_url}
-                        alt={character.name}
-                        className="w-full h-full object-cover"
-                    />
-                ) : (
-                    <UserRound
-                        size={48}
-                        className="text-zinc-600"
-                    />
-                )}
-            </div>
+      <div className="flex min-w-0 flex-1 flex-col gap-2 p-4">
+        <EditionLine op2={Boolean(op2)} level={op2 ? `Nível ${op2.level}` : `NEX ${character.nex}%`} />
+        <div className="min-w-0">
+          <h2 className="truncate text-3xl font-bold leading-tight">
+            {/* O link cobre o cartão inteiro */}
+            <Link to={`/characters/${character.id}`} className="after:absolute after:inset-0 focus:outline-none">
+              {character.name}
+            </Link>
+          </h2>
+          <p className="truncate text-sm text-zinc-400">{role}</p>
+        </div>
+        <div className="mt-auto space-y-1.5">
+          <Meter label="Vida" color="bg-red-600" value={character.health_current} max={character.health_max} />
+          <Meter label="Determinação" color="bg-cyan-600" value={character.determination_current} max={character.determination_max} />
+        </div>
+      </div>
 
-            {/* Informações */}
-            <div className="flex flex-col flex-1 min-w-0 p-4">
+      <button
+        type="button"
+        aria-label={`Excluir ${character.name}`}
+        title="Excluir agente"
+        onClick={() => void onDelete(character.id)}
+        className="icon-btn absolute right-2 top-2 z-10 text-zinc-500 hover:text-red-400"
+      >
+        <Trash2 size={16} />
+      </button>
+    </article>
+  );
+}
 
-                <div className="flex items-start justify-between gap-2">
-                    <h2 className="text-xl font-semibold text-white truncate">
-                        {character.name}
-                    </h2>
+function EditionLine({ op2, level }: { op2: boolean; level: string }) {
+  return (
+    <p className="flex items-center gap-2 pr-8 text-sm text-zinc-300">
+      <EditionTag op2={op2} />
+      {level}
+    </p>
+  );
+}
 
-                    <div className="flex items-center gap-2 shrink-0">
-                        {onSettings && (
-                            <button
-                                type="button"
-                                title="Configurações"
-                                onClick={() => onSettings(character)}
-                                className="text-zinc-400 hover:text-white
-                                        cursor-pointer transition-colors"
-                            >
-                                <Settings size={18} />
-                            </button>
-                        )}
-
-                        <button
-                            type="button"
-                            title="Excluir personagem"
-                            aria-label={`Excluir ${character.name}`}
-                            onClick={() => onDelete(character.id)}
-                            className="text-zinc-500 hover:text-red-500
-                                    cursor-pointer transition-colors"
-                        >
-                            <Trash2 size={18} />
-                        </button>
-                    </div>
-                </div>
-
-                <p className="text-sm text-zinc-300">
-                    {character.class?.name ?? "Mundano"}
-
-                    {character.path && ` (${character.path.name})`}
-                </p>
-
-                <p className="text-xs text-zinc-500 mt-2">
-                    Registrado em {createdAt}
-                </p>
-
-                {/* Botão de acesso */}
-                <div className="flex justify-end mt-auto pt-3">
-                    <NavLink
-                        to={`/characters/${character.id}`}
-                        className="bg-purple-600 hover:bg-purple-700
-                                   text-white text-sm font-medium
-                                   px-3 py-1.5 rounded-md
-                                   transition-colors duration-200"
-                    >
-                        Acessar ficha
-                    </NavLink>
-                </div>
-            </div>
-        </article>
-    );
+function Meter({ label, color, value, max }: { label: string; color: string; value: number; max: number }) {
+  const width = max > 0 ? Math.min(100, Math.max(0, (value / max) * 100)) : 0;
+  return (
+    <div className="flex items-center gap-2 text-xs tabular-nums text-zinc-300">
+      <span className="sr-only">{label}</span>
+      <div aria-hidden="true" className="h-1.5 flex-1 overflow-hidden rounded-full bg-zinc-800">
+        <div className={`h-full ${color}`} style={{ width: `${width}%` }} />
+      </div>
+      <span className="w-14 text-right">{value}/{max}</span>
+    </div>
+  );
 }

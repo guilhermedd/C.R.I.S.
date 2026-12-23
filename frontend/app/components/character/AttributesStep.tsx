@@ -39,7 +39,7 @@ export default function AttributesStep({ value, onChange }: Props) {
     <div className="mx-auto grid max-w-6xl items-center gap-12 px-8 py-12 lg:grid-cols-2">
       {/* Texto + pontos restantes */}
       <div className="space-y-8">
-        <p className="text-justify text-2xl leading-relaxed text-heading">
+        <p className="text-2xl leading-relaxed text-zinc-300">
           Quando você cria um personagem, todos os seus atributos começam em 1 e
           você recebe {POINTS_TO_SPEND} pontos para distribuir entre eles como
           quiser. Você também pode reduzir um atributo para 0 para receber 1
@@ -49,10 +49,10 @@ export default function AttributesStep({ value, onChange }: Props) {
 
         <div
           aria-live="polite"
-          className={`inline-flex items-baseline gap-3 rounded-base border px-5 py-3 ${
+          className={`inline-flex items-baseline gap-3 rounded-md border px-5 py-3 ${
             remaining === 0
               ? "border-green-600/40 bg-green-600/10 text-green-500"
-              : "border-default-medium bg-neutral-secondary-medium text-heading"
+              : "border-zinc-600 bg-zinc-900 text-white"
           }`}
         >
           <span className="text-4xl font-bold tabular-nums">{remaining}</span>
@@ -127,7 +127,7 @@ function RoundButton({
       onClick={onClick}
       disabled={disabled}
       aria-label={label}
-      className="flex items-center justify-center rounded-full border border-white/40 leading-none text-white transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-brand disabled:cursor-not-allowed disabled:opacity-20 disabled:hover:bg-transparent"
+      className="flex items-center justify-center rounded-full border border-white/40 leading-none text-white transition hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-purple-500 disabled:cursor-not-allowed disabled:opacity-20 disabled:hover:bg-transparent"
       style={{ width: "4.8cqw", height: "4.8cqw", fontSize: "3.6cqw" }}
     >
       {children}

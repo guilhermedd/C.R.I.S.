@@ -26,6 +26,10 @@ import { getCharacters } from "~/services/resources";
 import type { Campaign, CampaignPerson } from "~/types/campaign";
 import type { CharacterListItem } from "~/types/character";
 
+export function meta() {
+  return [{ title: "Campanha · C.R.I.S." }];
+}
+
 export default function CampaignDetail() {
   const { id } = useParams();
   const { user, loading: authLoading } = useAuth();
@@ -146,7 +150,7 @@ function CampaignTable({
   if (editing) {
     return (
       <div className="mx-auto max-w-2xl space-y-6">
-        <h1 className="text-3xl font-bold tracking-tight">Editar campanha</h1>
+        <h1 className="text-5xl font-bold leading-none">Editar campanha</h1>
         <CampaignForm
           campaign={campaign}
           submitLabel="Salvar"
@@ -166,7 +170,7 @@ function CampaignTable({
         <CampaignImage path={campaign.image_path} className="h-56 w-full" />
         <div className="space-y-3 p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
-            <h1 className="min-w-0 break-words text-3xl font-bold tracking-tight">{campaign.name}</h1>
+            <h1 className="min-w-0 break-words text-5xl font-bold leading-none">{campaign.name}</h1>
             <div className="flex gap-4 text-sm">
               {isMaster ? (
                 <>

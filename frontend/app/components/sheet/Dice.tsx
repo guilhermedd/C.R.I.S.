@@ -1,8 +1,12 @@
 import { useState } from "react";
 import { Volume2, VolumeX, X } from "lucide-react";
-import { keptIndex, notation, rollTotal } from "~/lib/dice";
+import { isDiscarded, notation, rollOutcome, rollTotal } from "~/lib/dice";
 import type { Roll } from "~/lib/dice";
+import { DICE } from "~/types/op2";
+import type { Die } from "~/types/op2";
 import { isDiceMuted, setDiceMuted } from "~/lib/diceSound";
+import DieShape from "~/components/op2/DieShape";
+import { tableResult } from "~/lib/op2Tables";
 
 export function D20Icon({ className = "h-5 w-5" }: { className?: string }) {
   return (
@@ -36,6 +40,8 @@ export function RollButton({ label, onClick }: { label: string; onClick: () => v
   );
 }
 
+const isDie = (sides: number): sides is Die => (DICE as readonly number[]).includes(sides);
+
 const signed = (value: number) => (value < 0 ? `− ${-value}` : `+ ${value}`);
 
 function MuteButton() {
@@ -63,20 +69,22 @@ export function RollResult({
   onClose,
   onReroll,
   onRerollLowest,
+  nudge,
 }: {
   roll: Roll | null;
   onClose: () => void;
   onReroll: (group: number, die: number) => void;
   onRerollLowest: () => void;
+  nudge?: { left: number; onNudge: (group: number, die: number, amount: 1 | -1) => void }; // marcadores de Análise
 }) {
   const diceCount = roll?.groups.reduce((sum, group) => sum + group.dice.length, 0) ?? 0;
 
   return (
-    <div aria-live="polite" className="fixed bottom-6 right-6 z-50 max-w-[calc(100vw-3rem)]">
+    <div aria-live="polite" className="fixed bottom-20 right-4 z-50 max-w-[calc(100vw-2rem)] sm:bottom-6 sm:right-6">
       {roll && (
         <section
           aria-label="Resultado da rolagem"
-          className="w-80 max-w-full space-y-3 rounded-md border border-purple-500 bg-[#1a1a1a] p-4 text-white shadow-xl"
+          className="w-80 max-w-full space-y-3 rounded-xl border border-purple-500 bg-zinc-900 p-4 text-white shadow-2xl shadow-black"
         >
           <header className="flex items-center justify-between gap-3">
             <h2 className="min-w-0 flex-1 truncate font-bold">{roll.label}</h2>
@@ -96,30 +104,50 @@ export function RollResult({
               <div key={g} className="flex flex-wrap items-center gap-2">
                 <span className="text-sm text-white/60">{notation(group)}</span>
                 {group.dice.map((die, i) => {
-                  const kept = keptIndex(group);
-                  const discarded = kept !== null && kept !== i;
+                  const discarded = isDiscarded(roll, g, i);
                   return (
+                    <span key={i} className="flex items-center gap-1">
                     <button
-                      key={i}
                       type="button"
                       onClick={() => onReroll(g, i)}
                       aria-label={`Rolar de novo o dado ${die}`}
                       title="Rolar este dado de novo"
-                      className={`min-w-9 cursor-pointer rounded-sm hover:border-white border px-2 py-1 text-center font-bold tabular-nums ${
-                        discarded
-                          ? "border-white/20 text-white/40"
-                          : "border-purple-500 bg-purple-500/20"
+                      className={`cursor-pointer rounded-md font-bold tabular-nums transition hover:brightness-125 focus:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                        discarded ? "text-zinc-500 opacity-50" : "text-purple-400"
                       }`}
                     >
-                      {die}
+                      {isDie(group.sides) ? (
+                        <DieShape die={group.sides} text={die} className="h-11 w-11" />
+                      ) : (
+                        <span className="block min-w-9 rounded-sm border border-current px-2 py-1 text-white">{die}</span>
+                      )}
                     </button>
+                    {nudge && nudge.left > 0 && ([-1, 1] as const).map((amount) => (
+                      <button
+                        key={amount}
+                        type="button"
+                        disabled={die + amount < 1 || die + amount > group.sides}
+                        onClick={() => nudge.onNudge(g, i, amount)}
+                        aria-label={`${amount > 0 ? "Somar" : "Tirar"} 1 do dado ${die}`}
+                        className="h-7 w-6 cursor-pointer rounded-sm bg-white/10 text-sm font-bold hover:bg-white/20 disabled:cursor-default disabled:opacity-30"
+                      >
+                        {amount > 0 ? "+" : "−"}
+                      </button>
+                    ))}
+                    </span>
                   );
                 })}
               </div>
             ))}
           </div>
 
+          <OutcomeDetails roll={roll} />
           {roll.note && <p className="text-xs text-white/60">{roll.note}</p>}
+          {nudge && nudge.left > 0 && (
+            <p className="text-xs text-white/60">
+              Análise: {nudge.left === 1 ? "1 marcador" : `${nudge.left} marcadores`} para mudar os dados.
+            </p>
+          )}
 
           {diceCount > 0 && (
             <button
@@ -132,7 +160,7 @@ export function RollResult({
           )}
           {roll.rerolls.length > 0 && (
             <p className="text-xs text-white/60">
-              Rolado de novo: {roll.rerolls.map(({ from, to }) => `${from} → ${to}`).join(", ")}
+              Mudou: {roll.rerolls.map(({ from, to }) => `${from} → ${to}`).join(", ")}
             </p>
           )}
 
@@ -142,11 +170,38 @@ export function RollResult({
             </span>
             <span>
               <span className="mr-2 text-sm text-white/70">Resultado</span>
-              <strong className="text-3xl tabular-nums">{rollTotal(roll)}</strong>
+              <strong className="font-display text-5xl leading-none tabular-nums">{rollTotal(roll)}</strong>
             </span>
           </div>
         </section>
       )}
+    </div>
+  );
+}
+
+// Desfecho de um teste de Ordem 2
+export function OutcomeDetails({ roll }: { roll: Roll }) {
+  const outcome = rollOutcome(roll);
+  const found = tableResult(roll);
+  if (found) {
+    return (
+      <p className="text-sm">
+        <strong>{found.name}.</strong> {found.effect}
+      </p>
+    );
+  }
+  if (!outcome || !roll.check) return null;
+
+  return (
+    <div className="text-sm">
+      <p className={`font-bold ${outcome.success ? "text-green-500" : "text-red-400"}`}>
+        {outcome.label} (DT {roll.check.dc})
+        {outcome.damage !== null && ` · Dano ${outcome.damage}`}
+      </p>
+      <p className="text-xs text-white/60">
+        Alto {outcome.high} · Baixo {outcome.low}
+        {roll.check.dread !== undefined && ` · Pavor ${roll.check.dread} tira os dados menores da soma`}
+      </p>
     </div>
   );
 }

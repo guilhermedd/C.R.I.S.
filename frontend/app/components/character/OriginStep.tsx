@@ -60,7 +60,7 @@ export default function OriginStep({ selectedOrigin, setOrigin }: Props) {
           <PurpleButton onClick={() => setChanging(true)}>Mudar Origem</PurpleButton>
         </div>
 
-        <article className="rounded-md bg-[#1f1f1f] px-6 py-5">
+        <article className="rounded-md bg-zinc-900 px-6 py-5">
           <h2 className="text-3xl font-bold">{selectedOrigin.name}</h2>
           <hr className="mb-4 mt-2 border-purple-500" />
           <OriginDetails origin={selectedOrigin} />
@@ -72,7 +72,7 @@ export default function OriginStep({ selectedOrigin, setOrigin }: Props) {
   // ---------- Lista de origens ----------
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-8 py-6 text-white">
-      <div className="space-y-5 text-justify leading-relaxed">
+      <div className="space-y-5 leading-relaxed">
         <p>
           O que seu personagem fazia antes de se envolver com o paranormal e
           ingressar na Ordem da Realidade? A origem representa como a vida
@@ -97,7 +97,7 @@ export default function OriginStep({ selectedOrigin, setOrigin }: Props) {
       </div>
 
       {/* Busca */}
-      <label className="flex items-center gap-3 rounded-md bg-[#1f1f1f] px-3 py-2.5 focus-within:ring-2 focus-within:ring-purple-500">
+      <label className="flex items-center gap-3 rounded-md bg-zinc-900 px-3 py-2.5 focus-within:ring-2 focus-within:ring-purple-500">
         <SearchIcon />
         <input
           type="search"
@@ -120,7 +120,7 @@ export default function OriginStep({ selectedOrigin, setOrigin }: Props) {
           {filtered.map((origin) => {
             const open = openId === origin.id;
             return (
-              <li key={origin.id} className="rounded-md bg-[#1f1f1f]">
+              <li key={origin.id} className="rounded-md bg-zinc-900">
                 <div className="flex items-center justify-between gap-4 px-6 py-5">
                   <button
                     type="button"

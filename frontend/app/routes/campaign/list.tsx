@@ -6,6 +6,10 @@ import { useAuth } from "~/services/auth";
 import { getCampaigns } from "~/services/campaigns";
 import type { Campaign } from "~/types/campaign";
 
+export function meta() {
+  return [{ title: "Campanhas · C.R.I.S." }];
+}
+
 export default function Campaigns() {
   const { user, loading: authLoading } = useAuth();
   const userId = user?.id;
@@ -44,7 +48,7 @@ export default function Campaigns() {
     <main className="mx-auto max-w-7xl px-6 py-10">
       <header className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-8">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Campanhas</h1>
+          <h1 className="text-5xl font-bold leading-none">Campanhas</h1>
           <p className="mt-1 text-sm text-zinc-400">
             As que você mestra e as que você joga. Para entrar em uma, abra o link do mestre.
           </p>

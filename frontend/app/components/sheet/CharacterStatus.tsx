@@ -97,7 +97,7 @@ export default function CharacterStatus({
             {defense}
           </div>
           <div>
-            <h3 className="font-bold uppercase text-white/60">Defesa</h3>
+            <h3 className="font-bold text-zinc-400">Defesa</h3>
             <div className="flex items-start gap-1 text-xs font-bold text-white/60">
               <span className="pt-1">= 10 + AGI +</span>
               <Captioned caption="Equip.">
@@ -113,11 +113,11 @@ export default function CharacterStatus({
 
         <div className="flex gap-4 text-center">
           <div>
-            <h3 className="text-sm font-bold uppercase text-white/60">Bloqueio</h3>
+            <h3 className="text-sm font-bold text-zinc-400">Bloqueio</h3>
             <NumberInput label="Bloqueio" value={character.block} onChange={(block) => update({ block })} className="w-10 text-lg font-bold" />
           </div>
           <div>
-            <h3 className="text-sm font-bold uppercase text-white/60">Esquiva</h3>
+            <h3 className="text-sm font-bold text-zinc-400">Esquiva</h3>
             <NumberInput label="Esquiva" value={character.dodge} onChange={(dodge) => update({ dodge })} className="w-10 text-lg font-bold" />
           </div>
         </div>
@@ -170,10 +170,10 @@ function NexControl({
 function Box({ caption, children }: { caption?: string; children: ReactNode }) {
   return (
     <div className="text-center">
-      <div className="flex h-9 items-center justify-center gap-1 border border-white/80 px-2 text-sm font-bold">
+      <div className="flex h-9 items-center justify-center gap-1 rounded-md border border-zinc-600 px-2 text-sm font-bold">
         {children}
       </div>
-      {caption && <span className="text-xs font-bold uppercase text-white/60">{caption}</span>}
+      {caption && <span className="text-xs font-bold text-zinc-400">{caption}</span>}
     </div>
   );
 }

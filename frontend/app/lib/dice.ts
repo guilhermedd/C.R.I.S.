@@ -11,6 +11,16 @@ export type Roll = {
   bonus: number;
   note?: string;
   rerolls: { from: number; to: number }[];
+  check?: Check; // só nos testes de Ordem 2
+  table?: string; // tabela em que o resultado é lido (ver lib/op2Tables.ts)
+};
+
+// Teste contra uma dificuldade. Os dois primeiros grupos são o atributo e a perícia.
+export type Check = {
+  dc: number;
+  dread?: number; // Dado de Pavor: tira da soma os dados menores que ele
+  weapon?: { modifier: number; base: "high" | "low" };
+  pair?: number; // menor par que vale crítico; o normal é 6
 };
 
 const rollDie = (sides: number) => Math.floor(Math.random() * sides) + 1;
@@ -26,13 +36,68 @@ export function keptIndex({ keep, dice }: DiceGroup): number | null {
   return dice.indexOf(keep === "highest" ? Math.max(...dice) : Math.min(...dice));
 }
 
-export function rollTotal({ groups, bonus }: Roll): number {
-  return groups.reduce((total, group) => {
-    const kept = keptIndex(group);
-    const value =
-      kept === null ? group.dice.reduce((sum, die) => sum + die, 0) : group.dice[kept];
-    return total + group.sign * value;
-  }, bonus);
+const MAX_SUMMED = 3; // Ordem 2: rola até quatro dados, soma três
+
+// Ordem 2: com quatro dados, o menor sai da conta
+function leftOut({ check, groups }: Roll): { g: number; d: number } | null {
+  if (!check) return null;
+  const all = groups.flatMap((group, g) => group.dice.map((die, d) => ({ die, g, d })));
+  return all.length > MAX_SUMMED ? all.reduce((min, item) => (item.die < min.die ? item : min)) : null;
+}
+
+// Dados que não entram na soma: o não escolhido, o excedente e os anulados pelo pavor
+export function isDiscarded(roll: Roll, g: number, d: number): boolean {
+  const group = roll.groups[g];
+  const kept = keptIndex(group);
+  if (kept !== null) return kept !== d;
+  const out = leftOut(roll);
+  return (out?.g === g && out.d === d) || group.dice[d] < (roll.check?.dread ?? 0);
+}
+
+export type Outcome = {
+  label: string;
+  success: boolean;
+  critical: boolean;
+  high: number; // Resultado Alto
+  low: number; // Resultado Baixo
+  damage: number | null; // só em ataques que acertam
+};
+
+// O pavor só tira o dado da soma: ele ainda conta para o alto, o baixo e o crítico
+export function rollOutcome(roll: Roll): Outcome | null {
+  const { check, groups } = roll;
+  if (!check || groups.length < 2) return null;
+
+  const out = leftOut(roll);
+  const values = groups
+    .flatMap((group, g) => group.dice.filter((_, d) => !(out?.g === g && out.d === d)))
+    .sort((a, b) => b - a);
+  const high = values[0];
+  const low = values[values.length - 1];
+
+  const everyDie = groups.flatMap((group) => group.dice);
+  const fumble = everyDie.every((die) => die === 1) || everyDie.every((die) => die < (check.dread ?? 0));
+  const criticalHit = !fumble && values.some((die, i) => die >= (check.pair ?? 6) && die === values[i + 1]);
+  const success = !fumble && (criticalHit || rollTotal(roll) >= check.dc);
+  const critical = fumble || criticalHit;
+  const base = (check.weapon?.base === "low" ? low : high) + (criticalHit ? values[1] : 0);
+
+  return {
+    label: `${success ? "Sucesso" : "Falha"}${critical ? (success ? " crítico" : " crítica") : ""}`,
+    success,
+    critical,
+    high,
+    low,
+    damage: check.weapon && success ? Math.max(0, base + check.weapon.modifier) : null,
+  };
+}
+
+export function rollTotal(roll: Roll): number {
+  return roll.groups.reduce(
+    (total, group, g) =>
+      total + group.sign * group.dice.reduce((sum, die, d) => sum + (isDiscarded(roll, g, d) ? 0 : die), 0),
+    roll.bonus,
+  );
 }
 
 // Teste: um d20 por ponto do atributo, fica o maior.
@@ -113,11 +178,44 @@ export function rerollDie(roll: Roll, groupIndex: number, dieIndex: number): Rol
   };
 }
 
+// Muda um dado em um ponto, sem passar das faces dele (habilidade Análise de Ordem 2)
+export function nudgeDie(roll: Roll, groupIndex: number, dieIndex: number, amount: 1 | -1): Roll | null {
+  const group = roll.groups[groupIndex];
+  const from = group.dice[dieIndex];
+  const to = from + amount;
+  if (to < 1 || to > group.sides) return null;
+  return {
+    ...roll,
+    groups: roll.groups.map((g, i) =>
+      i === groupIndex ? { ...g, dice: g.dice.map((die, d) => (d === dieIndex ? to : die)) } : g,
+    ),
+    rerolls: [...roll.rerolls, { from, to }],
+  };
+}
+
+// Dano crítico da 1ª edição: multiplica os dados, não os bônus. "19/x3" multiplica por 3.
+export function criticalDamage(damage: string, critical: string): string {
+  const times = Number(/x(\d)/i.exec(critical)?.[1] ?? 2);
+  return damage.replace(/(\d*)d(\d+)/gi, (_, count: string, sides: string) => `${Number(count || 1) * times}d${sides}`);
+}
+
 export function rerollLowest(roll: Roll): Roll {
   const all = roll.groups.flatMap((group, g) => group.dice.map((die, d) => ({ die, g, d })));
   if (all.length === 0) return roll;
   const lowest = all.reduce((min, item) => (item.die < min.die ? item : min));
   return rerollDie(roll, lowest.g, lowest.d);
+}
+
+function isCheck(value: unknown): value is Check {
+  const check = value as Partial<Check> | null;
+  return (
+    typeof check === "object" &&
+    check !== null &&
+    typeof check.dc === "number" &&
+    (check.dread === undefined || typeof check.dread === "number") &&
+    (check.pair === undefined || typeof check.pair === "number") &&
+    (check.weapon === undefined || typeof check.weapon?.modifier === "number")
+  );
 }
 
 // Confere um lançamento que veio de outra pessoa antes de mostrá-lo na tela
@@ -131,6 +229,8 @@ export function isRoll(value: unknown): value is Roll {
     typeof roll.label === "string" &&
     isNumber(roll.bonus) &&
     (roll.note === undefined || typeof roll.note === "string") &&
+    (roll.check === undefined || isCheck(roll.check)) &&
+    (roll.table === undefined || typeof roll.table === "string") &&
     Array.isArray(roll.rerolls) &&
     roll.rerolls.every((reroll) => isNumber(reroll?.from) && isNumber(reroll?.to)) &&
     Array.isArray(roll.groups) &&

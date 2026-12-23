@@ -18,12 +18,12 @@ export default function CharacterSelect({
         value={value ?? ""}
         disabled={disabled}
         onChange={(e) => onChange(e.target.value || null)}
-        className="w-full rounded-md border border-white/20 bg-[#111] px-3 py-2 disabled:opacity-50"
+        className="w-full rounded-md border border-white/20 bg-zinc-950 px-3 py-2 disabled:opacity-50"
       >
         <option value="">Nenhum por enquanto</option>
         {characters.map((character) => (
           <option key={character.id} value={character.id}>
-            {character.name} ({character.class?.name ?? "Mundano"}, NEX {character.nex}%)
+            {character.name} ({character.op2 ? "Ordem 2" : (character.class?.name ?? "Mundano")}, NEX {character.nex}%)
           </option>
         ))}
       </select>

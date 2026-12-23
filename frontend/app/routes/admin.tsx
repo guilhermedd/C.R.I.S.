@@ -8,6 +8,10 @@ import { useIsAdmin } from "~/services/auth";
 const TABS = { class: "Nova classe", origin: "Nova origem", threat: "Nova ameaça" } as const;
 type Tab = keyof typeof TABS;
 
+export function meta() {
+  return [{ title: "Admin · C.R.I.S." }];
+}
+
 export default function Admin() {
   const { isAdmin, loading } = useIsAdmin();
   const [searchParams] = useSearchParams();
@@ -18,7 +22,7 @@ export default function Admin() {
 
   return (
     <main className="mx-auto max-w-4xl px-6 py-8">
-      <div className="space-y-6 rounded-md bg-[#1f1f1f] p-6 text-white">
+      <div className="space-y-6 rounded-md bg-zinc-900 p-6 text-white">
         <h1 className="text-3xl font-bold">Administração</h1>
 
         <div className="flex gap-3">

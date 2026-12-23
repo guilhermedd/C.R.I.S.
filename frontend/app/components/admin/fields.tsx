@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 
 const inputStyle =
-  "w-full rounded-md border border-white/20 bg-[#111] px-3 py-2 text-white focus:outline-none focus:ring-2 focus:ring-purple-500";
+  "field";
 
 // Com "name" o valor é lido do FormData; com "value" e "onChange" o campo é controlado.
 type FieldProps = {

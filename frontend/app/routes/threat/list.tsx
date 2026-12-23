@@ -11,6 +11,10 @@ import type { Threat } from "~/types/threat";
 const notShared = () => {}; // fora de uma campanha, ninguém mais vê a rolagem
 const LOCAL = { shareRoll: notShared, shareReroll: notShared };
 
+export function meta() {
+  return [{ title: "Ameaças · C.R.I.S." }];
+}
+
 export default function Threats() {
   const { user, loading: authLoading } = useAuth();
   const { isAdmin } = useIsAdmin();
@@ -69,7 +73,7 @@ export default function Threats() {
   return (
     <main className="mx-auto max-w-7xl space-y-8 px-6 py-10">
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-8">
-        <h1 className="text-3xl font-bold tracking-tight">Ameaças</h1>
+        <h1 className="text-5xl font-bold leading-none">Ameaças</h1>
         <div className="flex flex-wrap gap-3">
           <input
             type="search"
@@ -77,7 +81,7 @@ export default function Threats() {
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar por nome"
             aria-label="Buscar ameaça"
-            className="rounded-md border border-white/20 bg-[#111] px-3 py-2"
+            className="rounded-md border border-white/20 bg-zinc-950 px-3 py-2"
           />
           {isAdmin && (
             <Link

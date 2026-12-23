@@ -3,6 +3,10 @@ import CampaignForm from "~/components/campaign/CampaignForm";
 import { useAuth } from "~/services/auth";
 import { insertCampaign } from "~/services/campaigns";
 
+export function meta() {
+  return [{ title: "Nova campanha · C.R.I.S." }];
+}
+
 export default function NewCampaign() {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
@@ -13,7 +17,7 @@ export default function NewCampaign() {
   return (
     <main className="mx-auto max-w-2xl space-y-6 px-6 py-10">
       <header>
-        <h1 className="text-3xl font-bold tracking-tight">Nova campanha</h1>
+        <h1 className="text-5xl font-bold leading-none">Nova campanha</h1>
         <p className="mt-1 text-sm text-zinc-400">Você será o mestre.</p>
       </header>
       <CampaignForm

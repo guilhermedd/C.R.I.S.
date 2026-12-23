@@ -23,6 +23,10 @@ export default [
   ...prefix("characters", [
     index("routes/character/list.tsx"),
     route(":id", "routes/character/detail.tsx"),
-    route("new", "routes/character/new.tsx"),
+    route("new", "routes/character/chooseEdition.tsx"),
+    route("new/ordem-1", "routes/character/new.tsx"),
+    route("new/ordem-2", "routes/character/newOp2.tsx"),
+    route("import", "routes/character/import.tsx"),
+    route(":id/print", "routes/character/print.tsx"),
   ])
 ] satisfies RouteConfig;

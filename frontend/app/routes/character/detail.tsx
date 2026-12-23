@@ -1,9 +1,14 @@
 import { useEffect, useState } from "react";
 import { Navigate, NavLink, useParams } from "react-router";
+import Op2Sheet from "~/components/op2/Op2Sheet";
 import CharacterSheet from "~/components/sheet/CharacterSheet";
 import { useAuth } from "~/services/auth";
 import { getCharacterWithRelations } from "~/services/resources";
 import type { CharacterWithRelations } from "~/types/character";
+
+export function meta() {
+  return [{ title: "Ficha · C.R.I.S." }];
+}
 
 export default function CharacterDetail() {
   const { id } = useParams();
@@ -46,14 +51,23 @@ export default function CharacterDetail() {
 
   return (
     <main className="mx-auto max-w-[90rem] space-y-6 px-6 py-8">
-      <NavLink to="/characters" className="text-sm text-purple-500 hover:text-purple-400">
-        ← Meus agentes
-      </NavLink>
+      <div className="flex justify-between gap-4 text-sm text-purple-500">
+        <NavLink to="/characters" className="hover:text-purple-400">
+          ← Meus agentes
+        </NavLink>
+        {character && (
+          <NavLink to={`/characters/${character.id}/print`} target="_blank" className="hover:text-purple-400">
+            Salvar PDF
+          </NavLink>
+        )}
+      </div>
 
       {error ? (
         <p role="alert" className="text-red-500">{error}</p>
       ) : loading || !character ? (
         <p className="text-zinc-500">Carregando agente...</p>
+      ) : character.op2 ? (
+        <Op2Sheet key={character.id} initial={character} op2={character.op2} readOnly={character.user_id !== userId} />
       ) : (
         <CharacterSheet key={character.id} initial={character} readOnly={character.user_id !== userId} />
       )}

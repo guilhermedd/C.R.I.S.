@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 const lineStyle =
-  "border-b border-white/70 bg-transparent focus:border-purple-500 focus:outline-none";
+  "border-b border-zinc-600 bg-transparent focus:border-purple-500 focus:outline-none";
 
 // Guarda o que está sendo digitado e só repassa números inteiros dentro do limite
 export function NumberInput({
@@ -62,7 +62,7 @@ export function LineInput({
 
   return (
     <label className="flex min-w-0 items-end gap-2">
-      <span className="shrink-0 text-xs font-bold uppercase text-white/60">{label}</span>
+      <span className="shrink-0 text-xs font-semibold text-zinc-400">{label}</span>
       <input
         value={draft ?? value}
         onChange={(e) => handleChange(e.target.value)}

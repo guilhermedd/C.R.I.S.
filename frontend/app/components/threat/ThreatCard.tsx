@@ -28,12 +28,12 @@ export default function ThreatCard({ threat, name = threat.name, vitals, actions
   const image = threat.image_path && imageUrl("threat-images", threat.image_path);
 
   return (
-    <article aria-label={name} className="flex h-[46rem] min-w-0 flex-col border border-red-700 bg-[#111] text-white">
+    <article aria-label={name} className="flex h-[46rem] min-w-0 flex-col border border-red-700 bg-zinc-950 text-white">
       <header className="relative flex h-36 shrink-0 items-center gap-4 overflow-hidden bg-red-950/40">
         {image && (
           <img src={image} alt="" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-30 blur-md" />
         )}
-        <div className="absolute inset-0 bg-linear-to-t from-[#111] to-transparent" />
+        <div className="absolute inset-0 bg-linear-to-t from-zinc-950 to-transparent" />
         <div className="relative flex h-full w-36 shrink-0 items-center justify-center">
           {image ? (
             <img src={image} alt="" className="h-full w-full object-cover object-top" />
@@ -99,11 +99,11 @@ function StatusTab({ threat, name, onRoll }: TabProps) {
       </dl>
       <dl className="flex justify-around text-center">
         <div>
-          <dt className="text-sm uppercase text-white/60">Defesa</dt>
+          <dt className="text-sm text-zinc-400">Defesa</dt>
           <dd className="text-xl">{threat.defense}</dd>
         </div>
         <div>
-          <dt className="text-sm uppercase text-white/60">Deslocamento</dt>
+          <dt className="text-sm text-zinc-400">Deslocamento</dt>
           <dd className="text-xl">
             {threat.movement_meters}m / {squares}q
           </dd>
@@ -150,7 +150,7 @@ function CombatTab({ threat, name, onRoll }: TabProps) {
     <div className="space-y-4">
       {threat.disturbing_presence && (
         <div>
-          <h3 className="text-sm uppercase text-white/60">Presença perturbadora</h3>
+          <h3 className="text-sm text-zinc-400">Presença perturbadora</h3>
           <p>{threat.disturbing_presence}</p>
         </div>
       )}
@@ -233,7 +233,7 @@ function TestButton({
 
 function Expandable({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <details className="rounded-sm bg-[#1f1f1f] px-4 py-3">
+    <details className="rounded-sm bg-zinc-900 px-4 py-3">
       <summary className="cursor-pointer font-bold marker:text-purple-500">{title}</summary>
       <div className="mt-3 space-y-3 text-sm text-white/80">{children}</div>
     </details>

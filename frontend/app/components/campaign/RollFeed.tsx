@@ -1,4 +1,5 @@
-import { keptIndex, notation, rollTotal } from "~/lib/dice";
+import { OutcomeDetails } from "~/components/sheet/Dice";
+import { isDiscarded, notation, rollTotal } from "~/lib/dice";
 import type { CampaignRoll } from "~/types/campaign";
 
 type Props = { rolls: CampaignRoll[]; live: boolean; error: string | null };
@@ -42,28 +43,26 @@ function RollEntry({ entry: { roll, author_name, is_master, created_at } }: { en
           <span className="ml-2 text-zinc-400">{roll.label}</span>
         </p>
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm tabular-nums text-zinc-400">
-          {roll.groups.map((group, g) => {
-            const kept = keptIndex(group);
-            return (
+          {roll.groups.map((group, g) => (
               <span key={g} className="break-words">
                 {notation(group)}:{" "}
                 {group.dice.map((die, i) => (
                   <span key={i}>
                     {i > 0 && ", "}
-                    <span className={kept === null || kept === i ? "font-bold text-white" : "opacity-60"}>
+                    <span className={isDiscarded(roll, g, i) ? "opacity-60" : "font-bold text-white"}>
                       {die}
                     </span>
                   </span>
                 ))}
               </span>
-            );
-          })}
+          ))}
           {roll.bonus !== 0 && <span>{roll.bonus > 0 ? `+ ${roll.bonus}` : `− ${-roll.bonus}`}</span>}
         </p>
+        <OutcomeDetails roll={roll} />
         <p className="text-xs text-zinc-500">
           <time dateTime={created_at}>{time.format(new Date(created_at))}</time>
           {roll.rerolls.length > 0 &&
-            ` · Rolado de novo: ${roll.rerolls.map(({ from, to }) => `${from} → ${to}`).join(", ")}`}
+            ` · Mudou: ${roll.rerolls.map(({ from, to }) => `${from} → ${to}`).join(", ")}`}
         </p>
       </div>
       <strong aria-label={`Resultado ${rollTotal(roll)}`} className="text-2xl tabular-nums">
